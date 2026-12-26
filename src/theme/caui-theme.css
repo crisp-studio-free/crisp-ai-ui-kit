@@ -1,0 +1,135 @@
+/* Crisp AI UI Kit — theme tokens (--caui-*)
+ * Import once in your global stylesheet, then toggle light mode with <html data-theme="light">.
+ * Anodized Titanium palette: flat monochrome surfaces with restrained status colors.
+ */
+:root {
+  color-scheme: dark;
+
+  --caui-bg: #0e1014;
+  --caui-surface: #15181e;
+  --caui-surface-2: #1b1f27;
+  --caui-surface-3: #232833;
+  --caui-fg: #eef0f4;
+  --caui-fg-muted: #a3a9b8;
+  --caui-fg-subtle: #6d7484;
+  --caui-border: rgba(255, 255, 255, 0.09);
+  --caui-border-strong: rgba(255, 255, 255, 0.18);
+
+  --caui-accent: #d7dbe2;
+  --caui-accent-fg: #111318;
+  --caui-accent-soft: rgba(215, 219, 226, 0.12);
+
+  --caui-success: #6fcf97;
+  --caui-success-soft: rgba(111, 207, 151, 0.14);
+  --caui-warning: #e4b45e;
+  --caui-warning-soft: rgba(228, 180, 94, 0.14);
+  --caui-danger: #e5716b;
+  --caui-danger-soft: rgba(229, 113, 107, 0.14);
+  --caui-info: #7fa9e8;
+  --caui-info-soft: rgba(127, 169, 232, 0.14);
+
+  --caui-code-bg: #101318;
+  --caui-ring: rgba(215, 219, 226, 0.55);
+  --caui-overlay: rgba(5, 6, 8, 0.62);
+
+  --caui-radius-sm: 6px;
+  --caui-radius-md: 10px;
+  --caui-radius-lg: 14px;
+  --caui-radius-xl: 18px;
+
+  --caui-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --caui-shadow-md: 0 18px 48px rgba(0, 0, 0, 0.45);
+
+  --caui-font-sans: "Inter", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --caui-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --caui-bg: #f5f6f8;
+  --caui-surface: #ffffff;
+  --caui-surface-2: #f1f3f6;
+  --caui-surface-3: #e7eaf0;
+  --caui-fg: #14171c;
+  --caui-fg-muted: #515866;
+  --caui-fg-subtle: #7a8291;
+  --caui-border: rgba(16, 20, 28, 0.1);
+  --caui-border-strong: rgba(16, 20, 28, 0.22);
+
+  --caui-accent: #1b1f27;
+  --caui-accent-fg: #f7f8fa;
+  --caui-accent-soft: rgba(20, 23, 28, 0.07);
+
+  --caui-success: #1f8a55;
+  --caui-success-soft: rgba(31, 138, 85, 0.12);
+  --caui-warning: #9a6412;
+  --caui-warning-soft: rgba(154, 100, 18, 0.12);
+  --caui-danger: #c0392f;
+  --caui-danger-soft: rgba(192, 57, 47, 0.1);
+  --caui-info: #2b62b8;
+  --caui-info-soft: rgba(43, 98, 184, 0.1);
+
+  --caui-code-bg: #14171c;
+  --caui-ring: rgba(20, 23, 28, 0.45);
+  --caui-overlay: rgba(20, 23, 28, 0.42);
+
+  --caui-shadow-sm: 0 1px 2px rgba(16, 20, 28, 0.08);
+  --caui-shadow-md: 0 18px 48px rgba(16, 20, 28, 0.16);
+}
+
+/* Shared motion — every animation is disabled for users who prefer reduced motion. */
+@keyframes caui-caret {
+  0%, 45% { opacity: 1; }
+  50%, 95% { opacity: 0.15; }
+  100% { opacity: 1; }
+}
+
+@keyframes caui-shimmer {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+@keyframes caui-dot {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-2px); }
+}
+
+@keyframes caui-wave {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes caui-sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.caui-caret {
+  animation: caui-caret 1.05s steps(1, end) infinite;
+}
+
+.caui-skeleton {
+  background-color: var(--caui-surface-3);
+  animation: caui-shimmer 1.4s ease-in-out infinite;
+}
+
+.caui-dot {
+  animation: caui-dot 1.2s ease-in-out infinite;
+}
+
+.caui-wave-bar {
+  transform-origin: center;
+  animation: caui-wave 0.9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caui-caret,
+  .caui-skeleton,
+  .caui-dot,
+  .caui-wave-bar,
+  [data-caui-anim] {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "model-selector",
+  "type": "registry:ui",
+  "title": "ModelSelector — Model Selector",
+  "description": "Accessible listbox model picker that shows each model's context window and per-token cost badges.",
+  "author": "CS Crisp Studio",
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [],
+  "categories": [
+    "crisp-ai-ui-kit",
+    "models-cost"
+  ],
+  "files": [
+    {
+      "path": "src/react/model-selector.tsx",
+      "type": "registry:ui",
+      "target": "components/crisp-ai-ui/model-selector.tsx",
+      "content": "import * as React from 'react';\n\nfunction cx(...parts: Array<string | false | null | undefined>): string {\n  return parts.filter(Boolean).join(' ');\n}\n\nexport interface ModelOption {\n  id: string;\n  name: string;\n  provider?: string;\n  /** Context window in tokens. */\n  contextWindow: number;\n  /** USD per 1M input tokens. */\n  inputCostPerMillion: number;\n  /** USD per 1M output tokens. */\n  outputCostPerMillion: number;\n  /** Optional short note, e.g. \"Fastest\" or \"Best for code\". */\n  note?: string;\n  disabled?: boolean;\n}\n\nexport const DEFAULT_MODELS: ModelOption[] = [\n  { id: 'nova-mini', name: 'Nova Mini', provider: 'Nova', contextWindow: 128_000, inputCostPerMillion: 0.15, outputCostPerMillion: 0.6, note: 'Fast & cheap' },\n  { id: 'nova-pro', name: 'Nova Pro', provider: 'Nova', contextWindow: 200_000, inputCostPerMillion: 3, outputCostPerMillion: 15, note: 'Balanced' },\n  { id: 'atlas-2', name: 'Atlas 2', provider: 'Atlas', contextWindow: 1_000_000, inputCostPerMillion: 5, outputCostPerMillion: 20, note: 'Long context' },\n  { id: 'lumen-32k', name: 'Lumen 32K', provider: 'Local', contextWindow: 32_768, inputCostPerMillion: 0, outputCostPerMillion: 0, note: 'Runs locally' },\n];\n\nexport interface ModelSelectorProps {\n  models?: ModelOption[];\n  value?: string;\n  defaultValue?: string;\n  onValueChange?: (model: ModelOption) => void;\n  label?: string;\n  disabled?: boolean;\n  /** Show the per-1M-token price inside each row (default true). */\n  showCost?: boolean;\n  className?: string;\n}\n\nexport function formatContextWindow(tokens: number): string {\n  if (tokens >= 1_000_000) return `${(tokens / 1_000_000).toFixed(tokens % 1_000_000 === 0 ? 0 : 1)}M ctx`;\n  if (tokens >= 1000) return `${Math.round(tokens / 1000)}K ctx`;\n  return `${tokens} ctx`;\n}\n\nfunction formatPrice(usd: number): string {\n  if (usd === 0) return 'free';\n  const digits = usd < 0.1 ? 2 : usd % 1 === 0 ? 0 : 2;\n  return `$${usd.toFixed(digits)}`;\n}\n\n/**\n * Model Selector — a button + listbox showing each model's context window and token cost badges.\n * Keyboard: Enter/Space/ArrowDown to open, Arrow keys to move, Enter to pick, Escape to close.\n */\nexport function ModelSelector({\n  models = DEFAULT_MODELS,\n  value,\n  defaultValue,\n  onValueChange,\n  label = 'Model',\n  disabled = false,\n  showCost = true,\n  className,\n}: ModelSelectorProps) {\n  const controlled = value !== undefined;\n  const [inner, setInner] = React.useState(defaultValue ?? models[0]?.id ?? '');\n  const selectedId = controlled ? value : inner;\n  const selected = models.find((m) => m.id === selectedId) ?? models[0];\n  const [open, setOpen] = React.useState(false);\n  const [activeIndex, setActiveIndex] = React.useState(0);\n  const rootRef = React.useRef<HTMLDivElement>(null);\n  const buttonRef = React.useRef<HTMLButtonElement>(null);\n  const listId = React.useId();\n\n  React.useEffect(() => {\n    if (!open) return;\n    const onPointerDown = (event: PointerEvent) => {\n      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);\n    };\n    document.addEventListener('pointerdown', onPointerDown);\n    return () => document.removeEventListener('pointerdown', onPointerDown);\n  }, [open]);\n\n  const choose = (model: ModelOption) => {\n    if (model.disabled) return;\n    if (!controlled) setInner(model.id);\n    onValueChange?.(model);\n    setOpen(false);\n    buttonRef.current?.focus();\n  };\n\n  const openAt = (index: number) => {\n    setActiveIndex(index);\n    setOpen(true);\n  };\n\n  const onButtonKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {\n    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {\n      event.preventDefault();\n      const current = Math.max(0, models.findIndex((m) => m.id === selected?.id));\n      openAt(current);\n    }\n  };\n\n  const onListKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {\n    if (event.key === 'Escape') {\n      event.preventDefault();\n      setOpen(false);\n      buttonRef.current?.focus();\n    } else if (event.key === 'ArrowDown') {\n      event.preventDefault();\n      setActiveIndex((i) => (i + 1) % Math.max(1, models.length));\n    } else if (event.key === 'ArrowUp') {\n      event.preventDefault();\n      setActiveIndex((i) => (i - 1 + models.length) % Math.max(1, models.length));\n    } else if (event.key === 'Home') {\n      event.preventDefault();\n      setActiveIndex(0);\n    } else if (event.key === 'End') {\n      event.preventDefault();\n      setActiveIndex(models.length - 1);\n    } else if (event.key === 'Enter' || event.key === ' ') {\n      event.preventDefault();\n      const model = models[activeIndex];\n      if (model) choose(model);\n    }\n  };\n\n  if (!selected) return null;\n\n  return (\n    <div ref={rootRef} className={cx('relative w-full max-w-[340px] text-[var(--caui-fg)]', className)}>\n      <span className=\"mb-1 block text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--caui-fg-subtle)]\">{label}</span>\n      <button\n        ref={buttonRef}\n        type=\"button\"\n        disabled={disabled}\n        aria-haspopup=\"listbox\"\n        aria-expanded={open}\n        aria-controls={open ? listId : undefined}\n        onClick={() => (open ? setOpen(false) : openAt(Math.max(0, models.findIndex((m) => m.id === selected.id))))}\n        onKeyDown={onButtonKeyDown}\n        className=\"flex w-full items-center justify-between gap-3 rounded-[var(--caui-radius-md)] border border-[var(--caui-border)] bg-[var(--caui-surface)] px-3 py-2 text-left shadow-[var(--caui-shadow-sm)] transition-colors hover:border-[var(--caui-border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--caui-ring)] disabled:opacity-50 motion-reduce:transition-none\"\n      >\n        <span className=\"min-w-0\">\n          <span className=\"flex items-center gap-2\">\n            <span className=\"truncate text-sm font-semibold\">{selected.name}</span>\n            {selected.provider && (\n              <span className=\"rounded-[var(--caui-radius-sm)] bg-[var(--caui-surface-2)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--caui-fg-muted)]\">\n                {selected.provider}\n              </span>\n            )}\n          </span>\n          <span className=\"mt-1 flex flex-wrap items-center gap-1.5\">\n            <span className=\"inline-flex items-center rounded-[var(--caui-radius-sm)] border border-[var(--caui-border)] px-1.5 py-0.5 font-[var(--caui-font-mono)] text-[10.5px] text-[var(--caui-fg-muted)]\">\n              {formatContextWindow(selected.contextWindow)}\n            </span>\n            {showCost && (\n              <span className=\"inline-flex items-center rounded-[var(--caui-radius-sm)] border border-[var(--caui-border)] px-1.5 py-0.5 font-[var(--caui-font-mono)] text-[10.5px] text-[var(--caui-fg-muted)]\">\n                {formatPrice(selected.inputCostPerMillion)} in / {formatPrice(selected.outputCostPerMillion)} out · 1M\n              </span>\n            )}\n          </span>\n        </span>\n        <svg viewBox=\"0 0 12 12\" className={cx('h-3 w-3 shrink-0 text-[var(--caui-fg-subtle)] transition-transform motion-reduce:transition-none', open && 'rotate-180')} aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\">\n          <path d=\"M2.5 4.5 6 8l3.5-3.5\" />\n        </svg>\n      </button>\n\n      {open && (\n        <div\n          id={listId}\n          role=\"listbox\"\n          aria-label={label}\n          aria-activedescendant={`${listId}-opt-${activeIndex}`}\n          tabIndex={-1}\n          onKeyDown={onListKeyDown}\n          ref={(node) => node?.focus()}\n          className=\"absolute z-50 mt-1.5 w-full overflow-hidden rounded-[var(--caui-radius-md)] border border-[var(--caui-border-strong)] bg-[var(--caui-surface)] p-1 shadow-[var(--caui-shadow-md)] focus:outline-none\"\n        >\n          {models.map((model, index) => {\n            const isSelected = model.id === selected.id;\n            const isActive = index === activeIndex;\n            return (\n              <div\n                key={model.id}\n                id={`${listId}-opt-${index}`}\n                role=\"option\"\n                aria-selected={isSelected}\n                aria-disabled={model.disabled || undefined}\n                onMouseEnter={() => setActiveIndex(index)}\n                onMouseDown={(event) => event.preventDefault()}\n                onClick={() => choose(model)}\n                className={cx(\n                  'flex cursor-pointer items-start justify-between gap-2 rounded-[var(--caui-radius-sm)] px-2.5 py-2 text-sm transition-colors motion-reduce:transition-none',\n                  isActive && 'bg-[var(--caui-surface-2)]',\n                  isSelected ? 'text-[var(--caui-fg)]' : 'text-[var(--caui-fg-muted)]',\n                  model.disabled && 'cursor-not-allowed opacity-40',\n                )}\n              >\n                <span className=\"min-w-0\">\n                  <span className=\"flex items-center gap-1.5\">\n                    <span className=\"truncate font-medium\">{model.name}</span>\n                    {model.provider && <span className=\"text-[10.5px] text-[var(--caui-fg-subtle)]\">{model.provider}</span>}\n                    {isSelected && (\n                      <svg viewBox=\"0 0 12 12\" className=\"h-3 w-3 text-[var(--caui-fg)]\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.7\" strokeLinecap=\"round\" strokeLinejoin=\"round\">\n                        <path d=\"M2.5 6.2 5 8.6l4.5-5\" />\n                      </svg>\n                    )}\n                  </span>\n                  <span className=\"mt-0.5 block text-[11px] text-[var(--caui-fg-subtle)]\">\n                    {formatContextWindow(model.contextWindow)}\n                    {showCost && ` · ${formatPrice(model.inputCostPerMillion)} / ${formatPrice(model.outputCostPerMillion)} per 1M`}\n                    {model.note ? ` · ${model.note}` : ''}\n                  </span>\n                </span>\n              </div>\n            );\n          })}\n        </div>\n      )}\n    </div>\n  );\n}\n\nModelSelector.displayName = 'ModelSelector';\nexport default ModelSelector;\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "--caui-radius-sm": "6px",
+      "--caui-radius-md": "10px",
+      "--caui-radius-lg": "14px",
+      "--caui-radius-xl": "18px",
+      "--caui-font-sans": "\"Inter\", \"Plus Jakarta Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "--caui-font-mono": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    },
+    "light": {
+      "--caui-bg": "#f5f6f8",
+      "--caui-surface": "#ffffff",
+      "--caui-surface-2": "#f1f3f6",
+      "--caui-surface-3": "#e7eaf0",
+      "--caui-fg": "#14171c",
+      "--caui-fg-muted": "#515866",
+      "--caui-fg-subtle": "#7a8291",
+      "--caui-border": "rgba(16, 20, 28, 0.1)",
+      "--caui-border-strong": "rgba(16, 20, 28, 0.22)",
+      "--caui-accent": "#1b1f27",
+      "--caui-accent-fg": "#f7f8fa",
+      "--caui-accent-soft": "rgba(20, 23, 28, 0.07)",
+      "--caui-success": "#1f8a55",
+      "--caui-success-soft": "rgba(31, 138, 85, 0.12)",
+      "--caui-warning": "#9a6412",
+      "--caui-warning-soft": "rgba(154, 100, 18, 0.12)",
+      "--caui-danger": "#c0392f",
+      "--caui-danger-soft": "rgba(192, 57, 47, 0.1)",
+      "--caui-info": "#2b62b8",
+      "--caui-info-soft": "rgba(43, 98, 184, 0.1)",
+      "--caui-code-bg": "#14171c",
+      "--caui-ring": "rgba(20, 23, 28, 0.45)",
+      "--caui-overlay": "rgba(20, 23, 28, 0.42)",
+      "--caui-shadow-sm": "0 1px 2px rgba(16, 20, 28, 0.08)",
+      "--caui-shadow-md": "0 18px 48px rgba(16, 20, 28, 0.16)"
+    },
+    "dark": {
+      "--caui-bg": "#0e1014",
+      "--caui-surface": "#15181e",
+      "--caui-surface-2": "#1b1f27",
+      "--caui-surface-3": "#232833",
+      "--caui-fg": "#eef0f4",
+      "--caui-fg-muted": "#a3a9b8",
+      "--caui-fg-subtle": "#6d7484",
+      "--caui-border": "rgba(255, 255, 255, 0.09)",
+      "--caui-border-strong": "rgba(255, 255, 255, 0.18)",
+      "--caui-accent": "#d7dbe2",
+      "--caui-accent-fg": "#111318",
+      "--caui-accent-soft": "rgba(215, 219, 226, 0.12)",
+      "--caui-success": "#6fcf97",
+      "--caui-success-soft": "rgba(111, 207, 151, 0.14)",
+      "--caui-warning": "#e4b45e",
+      "--caui-warning-soft": "rgba(228, 180, 94, 0.14)",
+      "--caui-danger": "#e5716b",
+      "--caui-danger-soft": "rgba(229, 113, 107, 0.14)",
+      "--caui-info": "#7fa9e8",
+      "--caui-info-soft": "rgba(127, 169, 232, 0.14)",
+      "--caui-code-bg": "#101318",
+      "--caui-ring": "rgba(215, 219, 226, 0.55)",
+      "--caui-overlay": "rgba(5, 6, 8, 0.62)",
+      "--caui-shadow-sm": "0 1px 2px rgba(0, 0, 0, 0.35)",
+      "--caui-shadow-md": "0 18px 48px rgba(0, 0, 0, 0.45)"
+    }
+  },
+  "css": "/* Shared motion — every animation is disabled for users who prefer reduced motion. */\n@keyframes caui-caret {\n  0%, 45% { opacity: 1; }\n  50%, 95% { opacity: 0.15; }\n  100% { opacity: 1; }\n}\n\n@keyframes caui-shimmer {\n  0%, 100% { opacity: 0.5; }\n  50% { opacity: 1; }\n}\n\n@keyframes caui-dot {\n  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }\n  40% { opacity: 1; transform: translateY(-2px); }\n}\n\n@keyframes caui-wave {\n  0%, 100% { transform: scaleY(0.35); }\n  50% { transform: scaleY(1); }\n}\n\n@keyframes caui-sweep {\n  0% { transform: translateX(-100%); }\n  100% { transform: translateX(100%); }\n}\n\n.caui-caret {\n  animation: caui-caret 1.05s steps(1, end) infinite;\n}\n\n.caui-skeleton {\n  background-color: var(--caui-surface-3);\n  animation: caui-shimmer 1.4s ease-in-out infinite;\n}\n\n.caui-dot {\n  animation: caui-dot 1.2s ease-in-out infinite;\n}\n\n.caui-wave-bar {\n  transform-origin: center;\n  animation: caui-wave 0.9s ease-in-out infinite;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .caui-caret,\n  .caui-skeleton,\n  .caui-dot,\n  .caui-wave-bar,\n  [data-caui-anim] {\n    animation: none !important;\n    transition: none !important;\n  }\n}\n",
+  "meta": {
+    "tier": "free",
+    "category": "models-cost",
+    "categoryName": "Models & Cost",
+    "component": "ModelSelector",
+    "exports": [
+      "ModelSelector"
+    ],
+    "tags": [
+      "model",
+      "selector",
+      "dropdown",
+      "listbox",
+      "context window",
+      "cost",
+      "pricing",
+      "provider",
+      "keyboard"
+    ],
+    "version": "1.0.0",
+    "docs": "Add the --caui-* tokens once (see cssVars / src/theme/caui-theme.css), then import { ModelSelector } from '@/components/crisp-ai-ui/model-selector'."
+  }
+}

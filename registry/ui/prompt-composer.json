@@ -1,0 +1,112 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "prompt-composer",
+  "type": "registry:ui",
+  "title": "PromptComposer — Prompt Composer",
+  "description": "Auto-growing prompt textarea with Cmd/Ctrl+Enter submit and removable attachment chips.",
+  "author": "CS Crisp Studio",
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [],
+  "categories": [
+    "crisp-ai-ui-kit",
+    "input"
+  ],
+  "files": [
+    {
+      "path": "src/react/prompt-composer.tsx",
+      "type": "registry:ui",
+      "target": "components/crisp-ai-ui/prompt-composer.tsx",
+      "content": "import * as React from 'react';\n\nfunction cx(...parts: Array<string | false | null | undefined>): string {\n  return parts.filter(Boolean).join(' ');\n}\n\nexport interface PromptAttachment {\n  id: string;\n  name: string;\n  size?: number;\n  kind?: string;\n}\n\nexport interface PromptComposerProps {\n  /** Controlled value. Leave undefined to let the composer manage its own text. */\n  value?: string;\n  defaultValue?: string;\n  onValueChange?: (value: string) => void;\n  /** Called by the Send button, Cmd/Ctrl+Enter, or the form submit. */\n  onSubmit?: (payload: { text: string; attachments: PromptAttachment[] }) => void;\n  attachments?: PromptAttachment[];\n  onAttachmentsChange?: (next: PromptAttachment[]) => void;\n  placeholder?: string;\n  maxLength?: number;\n  /** Disables typing and sending. */\n  disabled?: boolean;\n  /** Shows a stop-style busy state; typing stays enabled. */\n  busy?: boolean;\n  hint?: string;\n  className?: string;\n}\n\nfunction formatBytes(size?: number): string | null {\n  if (typeof size !== 'number' || !Number.isFinite(size) || size <= 0) return null;\n  if (size < 1024) return `${size} B`;\n  if (size < 1024 * 1024) return `${(size / 1024).toFixed(0)} KB`;\n  return `${(size / (1024 * 1024)).toFixed(1)} MB`;\n}\n\nfunction newId(): string {\n  try {\n    return globalThis.crypto?.randomUUID?.() ?? `att-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;\n  } catch {\n    return `att-${Date.now()}`;\n  }\n}\n\n/**\n * Prompt Composer — auto-growing prompt box with Cmd/Ctrl+Enter submit and removable attachment chips.\n * Auto-height tracks the textarea content between 1 and 10 lines.\n */\nexport function PromptComposer({\n  value,\n  defaultValue = '',\n  onValueChange,\n  onSubmit,\n  attachments,\n  onAttachmentsChange,\n  placeholder = 'Ask anything…',\n  maxLength = 8000,\n  disabled = false,\n  busy = false,\n  hint,\n  className,\n}: PromptComposerProps) {\n  const controlled = value !== undefined;\n  const [inner, setInner] = React.useState(defaultValue);\n  const text = controlled ? value : inner;\n  const [innerAttachments, setInnerAttachments] = React.useState<PromptAttachment[]>([]);\n  const files = attachments ?? innerAttachments;\n  const textareaRef = React.useRef<HTMLTextAreaElement>(null);\n  const fileInputRef = React.useRef<HTMLInputElement>(null);\n  const reactId = React.useId();\n  const hintId = `${reactId}-hint`;\n\n  const setText = (next: string) => {\n    if (!controlled) setInner(next);\n    onValueChange?.(next);\n  };\n\n  const setFiles = (next: PromptAttachment[]) => {\n    if (!attachments) setInnerAttachments(next);\n    onAttachmentsChange?.(next);\n  };\n\n  React.useEffect(() => {\n    const el = textareaRef.current;\n    if (!el) return;\n    el.style.height = 'auto';\n    const next = Math.min(Math.max(el.scrollHeight, 44), 220);\n    el.style.height = `${next}px`;\n  }, [text]);\n\n  const canSend = !disabled && text.trim().length > 0;\n  const submit = () => {\n    if (!canSend) return;\n    onSubmit?.({ text: text.trim(), attachments: files.slice() });\n  };\n\n  const onKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {\n    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {\n      event.preventDefault();\n      submit();\n      return;\n    }\n    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {\n      event.preventDefault();\n      submit();\n    }\n  };\n\n  const onPickFiles = (event: React.ChangeEvent<HTMLInputElement>) => {\n    const picked = Array.from(event.target.files ?? []).map<PromptAttachment>((file) => ({\n      id: newId(),\n      name: file.name,\n      size: file.size,\n      kind: file.type.split('/')[0] || 'file',\n    }));\n    if (picked.length) setFiles([...files, ...picked]);\n    event.target.value = '';\n  };\n\n  const removeFile = (id: string) => setFiles(files.filter((file) => file.id !== id));\n  const nearLimit = text.length >= maxLength * 0.9;\n\n  return (\n    <form\n      className={cx(\n        'group flex w-full flex-col gap-2 rounded-[var(--caui-radius-xl)] border border-[var(--caui-border)] bg-[var(--caui-surface)] p-3 text-[var(--caui-fg)] shadow-[var(--caui-shadow-sm)] transition-colors focus-within:border-[var(--caui-border-strong)] motion-reduce:transition-none',\n        disabled && 'opacity-60',\n        className,\n      )}\n      onSubmit={(event) => {\n        event.preventDefault();\n        submit();\n      }}\n      aria-disabled={disabled || undefined}\n    >\n      {files.length > 0 && (\n        <ul className=\"flex flex-wrap gap-1.5\" aria-label=\"Attachments\">\n          {files.map((file) => {\n            const size = formatBytes(file.size);\n            return (\n              <li\n                key={file.id}\n                className=\"inline-flex max-w-[220px] items-center gap-1.5 rounded-[var(--caui-radius-sm)] border border-[var(--caui-border)] bg-[var(--caui-surface-2)] px-2 py-1 text-xs text-[var(--caui-fg-muted)]\"\n              >\n                <span className=\"truncate\" title={file.name}>\n                  {file.name}\n                </span>\n                {size && <span className=\"shrink-0 font-[var(--caui-font-mono)] text-[10px] text-[var(--caui-fg-subtle)]\">{size}</span>}\n                <button\n                  type=\"button\"\n                  onClick={() => removeFile(file.id)}\n                  disabled={disabled}\n                  aria-label={`Remove ${file.name}`}\n                  className=\"ml-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full text-[var(--caui-fg-subtle)] hover:bg-[var(--caui-surface-3)] hover:text-[var(--caui-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--caui-ring)]\"\n                >\n                  <svg viewBox=\"0 0 12 12\" className=\"h-2.5 w-2.5\" aria-hidden=\"true\">\n                    <path d=\"M3 3l6 6M9 3l-6 6\" stroke=\"currentColor\" strokeWidth=\"1.6\" strokeLinecap=\"round\" fill=\"none\" />\n                  </svg>\n                </button>\n              </li>\n            );\n          })}\n        </ul>\n      )}\n\n      <label htmlFor={`${reactId}-input`} className=\"sr-only\">\n        Prompt\n      </label>\n      <textarea\n        id={`${reactId}-input`}\n        ref={textareaRef}\n        rows={1}\n        value={text}\n        maxLength={maxLength}\n        disabled={disabled}\n        placeholder={placeholder}\n        aria-describedby={hint || hintId ? hintId : undefined}\n        onChange={(event) => setText(event.target.value.slice(0, maxLength))}\n        onKeyDown={onKeyDown}\n        className=\"max-h-[220px] min-h-[44px] w-full resize-none bg-transparent px-1 text-[15px] leading-6 text-[var(--caui-fg)] placeholder:text-[var(--caui-fg-subtle)] focus:outline-none\"\n      />\n\n      <div className=\"flex items-center justify-between gap-2\">\n        <div className=\"flex items-center gap-1.5\">\n          <input ref={fileInputRef} type=\"file\" multiple hidden onChange={onPickFiles} />\n          <button\n            type=\"button\"\n            onClick={() => fileInputRef.current?.click()}\n            disabled={disabled}\n            aria-label=\"Attach files\"\n            className=\"grid h-8 w-8 place-items-center rounded-[var(--caui-radius-sm)] text-[var(--caui-fg-muted)] transition-colors hover:bg-[var(--caui-surface-2)] hover:text-[var(--caui-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--caui-ring)] motion-reduce:transition-none\"\n          >\n            <svg viewBox=\"0 0 16 16\" className=\"h-4 w-4\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.4\" strokeLinecap=\"round\">\n              <path d=\"M8 3v10M3 8h10\" />\n            </svg>\n          </button>\n          <span id={hintId} className=\"text-[11px] text-[var(--caui-fg-subtle)]\">\n            {hint ?? '↵ to send · Shift+↵ for a new line'}\n          </span>\n        </div>\n\n        <div className=\"flex items-center gap-2\">\n          {maxLength <= 8000 && (\n            <span\n              className={cx(\n                'font-[var(--caui-font-mono)] text-[11px] tabular-nums',\n                nearLimit ? 'text-[var(--caui-warning)]' : 'text-[var(--caui-fg-subtle)]',\n              )}\n              aria-label={`${text.length} of ${maxLength} characters`}\n            >\n              {text.length}/{maxLength}\n            </span>\n          )}\n          <button\n            type=\"submit\"\n            disabled={!canSend}\n            aria-label={busy ? 'Send message while response is streaming' : 'Send prompt'}\n            className=\"inline-flex h-8 items-center gap-1.5 rounded-[var(--caui-radius-md)] bg-[var(--caui-accent)] px-3 text-xs font-semibold text-[var(--caui-accent-fg)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--caui-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--caui-surface)] disabled:cursor-not-allowed disabled:opacity-35 motion-reduce:transition-none\"\n          >\n            {busy ? 'Send' : 'Send'}\n            <svg viewBox=\"0 0 14 14\" className=\"h-3.5 w-3.5\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.6\" strokeLinecap=\"round\" strokeLinejoin=\"round\">\n              <path d=\"M7 11.5V2.5M3.5 6 7 2.5 10.5 6\" />\n            </svg>\n          </button>\n        </div>\n      </div>\n    </form>\n  );\n}\n\nPromptComposer.displayName = 'PromptComposer';\nexport default PromptComposer;\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "--caui-radius-sm": "6px",
+      "--caui-radius-md": "10px",
+      "--caui-radius-lg": "14px",
+      "--caui-radius-xl": "18px",
+      "--caui-font-sans": "\"Inter\", \"Plus Jakarta Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "--caui-font-mono": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    },
+    "light": {
+      "--caui-bg": "#f5f6f8",
+      "--caui-surface": "#ffffff",
+      "--caui-surface-2": "#f1f3f6",
+      "--caui-surface-3": "#e7eaf0",
+      "--caui-fg": "#14171c",
+      "--caui-fg-muted": "#515866",
+      "--caui-fg-subtle": "#7a8291",
+      "--caui-border": "rgba(16, 20, 28, 0.1)",
+      "--caui-border-strong": "rgba(16, 20, 28, 0.22)",
+      "--caui-accent": "#1b1f27",
+      "--caui-accent-fg": "#f7f8fa",
+      "--caui-accent-soft": "rgba(20, 23, 28, 0.07)",
+      "--caui-success": "#1f8a55",
+      "--caui-success-soft": "rgba(31, 138, 85, 0.12)",
+      "--caui-warning": "#9a6412",
+      "--caui-warning-soft": "rgba(154, 100, 18, 0.12)",
+      "--caui-danger": "#c0392f",
+      "--caui-danger-soft": "rgba(192, 57, 47, 0.1)",
+      "--caui-info": "#2b62b8",
+      "--caui-info-soft": "rgba(43, 98, 184, 0.1)",
+      "--caui-code-bg": "#14171c",
+      "--caui-ring": "rgba(20, 23, 28, 0.45)",
+      "--caui-overlay": "rgba(20, 23, 28, 0.42)",
+      "--caui-shadow-sm": "0 1px 2px rgba(16, 20, 28, 0.08)",
+      "--caui-shadow-md": "0 18px 48px rgba(16, 20, 28, 0.16)"
+    },
+    "dark": {
+      "--caui-bg": "#0e1014",
+      "--caui-surface": "#15181e",
+      "--caui-surface-2": "#1b1f27",
+      "--caui-surface-3": "#232833",
+      "--caui-fg": "#eef0f4",
+      "--caui-fg-muted": "#a3a9b8",
+      "--caui-fg-subtle": "#6d7484",
+      "--caui-border": "rgba(255, 255, 255, 0.09)",
+      "--caui-border-strong": "rgba(255, 255, 255, 0.18)",
+      "--caui-accent": "#d7dbe2",
+      "--caui-accent-fg": "#111318",
+      "--caui-accent-soft": "rgba(215, 219, 226, 0.12)",
+      "--caui-success": "#6fcf97",
+      "--caui-success-soft": "rgba(111, 207, 151, 0.14)",
+      "--caui-warning": "#e4b45e",
+      "--caui-warning-soft": "rgba(228, 180, 94, 0.14)",
+      "--caui-danger": "#e5716b",
+      "--caui-danger-soft": "rgba(229, 113, 107, 0.14)",
+      "--caui-info": "#7fa9e8",
+      "--caui-info-soft": "rgba(127, 169, 232, 0.14)",
+      "--caui-code-bg": "#101318",
+      "--caui-ring": "rgba(215, 219, 226, 0.55)",
+      "--caui-overlay": "rgba(5, 6, 8, 0.62)",
+      "--caui-shadow-sm": "0 1px 2px rgba(0, 0, 0, 0.35)",
+      "--caui-shadow-md": "0 18px 48px rgba(0, 0, 0, 0.45)"
+    }
+  },
+  "css": "/* Shared motion — every animation is disabled for users who prefer reduced motion. */\n@keyframes caui-caret {\n  0%, 45% { opacity: 1; }\n  50%, 95% { opacity: 0.15; }\n  100% { opacity: 1; }\n}\n\n@keyframes caui-shimmer {\n  0%, 100% { opacity: 0.5; }\n  50% { opacity: 1; }\n}\n\n@keyframes caui-dot {\n  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }\n  40% { opacity: 1; transform: translateY(-2px); }\n}\n\n@keyframes caui-wave {\n  0%, 100% { transform: scaleY(0.35); }\n  50% { transform: scaleY(1); }\n}\n\n@keyframes caui-sweep {\n  0% { transform: translateX(-100%); }\n  100% { transform: translateX(100%); }\n}\n\n.caui-caret {\n  animation: caui-caret 1.05s steps(1, end) infinite;\n}\n\n.caui-skeleton {\n  background-color: var(--caui-surface-3);\n  animation: caui-shimmer 1.4s ease-in-out infinite;\n}\n\n.caui-dot {\n  animation: caui-dot 1.2s ease-in-out infinite;\n}\n\n.caui-wave-bar {\n  transform-origin: center;\n  animation: caui-wave 0.9s ease-in-out infinite;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .caui-caret,\n  .caui-skeleton,\n  .caui-dot,\n  .caui-wave-bar,\n  [data-caui-anim] {\n    animation: none !important;\n    transition: none !important;\n  }\n}\n",
+  "meta": {
+    "tier": "free",
+    "category": "input",
+    "categoryName": "Input & Prompts",
+    "component": "PromptComposer",
+    "exports": [
+      "PromptComposer"
+    ],
+    "tags": [
+      "prompt",
+      "composer",
+      "textarea",
+      "input",
+      "attachment",
+      "chips",
+      "auto-resize",
+      "cmd+enter",
+      "submit",
+      "chat input"
+    ],
+    "version": "1.0.0",
+    "docs": "Add the --caui-* tokens once (see cssVars / src/theme/caui-theme.css), then import { PromptComposer } from '@/components/crisp-ai-ui/prompt-composer'."
+  }
+}

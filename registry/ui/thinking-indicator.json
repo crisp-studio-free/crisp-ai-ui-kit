@@ -1,0 +1,110 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "thinking-indicator",
+  "type": "registry:ui",
+  "title": "ThinkingIndicator — Thinking Indicator",
+  "description": "Three-dot typing pulse with an optional step label and a live elapsed timer.",
+  "author": "CS Crisp Studio",
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [],
+  "categories": [
+    "crisp-ai-ui-kit",
+    "output-status"
+  ],
+  "files": [
+    {
+      "path": "src/react/thinking-indicator.tsx",
+      "type": "registry:ui",
+      "target": "components/crisp-ai-ui/thinking-indicator.tsx",
+      "content": "import * as React from 'react';\n\nfunction cx(...parts: Array<string | false | null | undefined>): string {\n  return parts.filter(Boolean).join(' ');\n}\n\nexport interface ThinkingIndicatorProps {\n  label?: string;\n  /** Optional list of steps; the last item is shown as the current step. */\n  steps?: string[];\n  /** Show an elapsed timer (default true). */\n  showElapsed?: boolean;\n  /** Timestamp (ms) when thinking started; defaults to mount time. */\n  startedAt?: number;\n  className?: string;\n}\n\nfunction formatElapsed(ms: number): string {\n  const seconds = Math.max(0, Math.floor(ms / 1000));\n  if (seconds < 60) return `${seconds}s`;\n  return `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, '0')}s`;\n}\n\n/**\n * Thinking Indicator — three-dot typing pulse with an optional step label and elapsed timer.\n */\nexport function ThinkingIndicator({\n  label = 'Thinking',\n  steps,\n  showElapsed = true,\n  startedAt,\n  className,\n}: ThinkingIndicatorProps) {\n  const startRef = React.useRef<number>(startedAt ?? Date.now());\n  const [now, setNow] = React.useState<number>(() => Date.now());\n  const currentStep = steps && steps.length > 0 ? steps[steps.length - 1] : null;\n\n  React.useEffect(() => {\n    if (!showElapsed) return;\n    const id = window.setInterval(() => setNow(Date.now()), 1000);\n    return () => window.clearInterval(id);\n  }, [showElapsed]);\n\n  return (\n    <div\n      role=\"status\"\n      aria-live=\"polite\"\n      className={cx(\n        'inline-flex items-center gap-2.5 rounded-full border border-[var(--caui-border)] bg-[var(--caui-surface)] px-3 py-1.5 text-[13px] text-[var(--caui-fg-muted)] shadow-[var(--caui-shadow-sm)]',\n        className,\n      )}\n    >\n      <span className=\"inline-flex items-center gap-1\" aria-hidden=\"true\">\n        {[0, 1, 2].map((index) => (\n          <span\n            key={index}\n            className=\"caui-dot h-1.5 w-1.5 rounded-full bg-[var(--caui-fg-muted)] motion-reduce:animate-none\"\n            style={{ animationDelay: `${index * 0.16}s` }}\n          />\n        ))}\n      </span>\n      <span className=\"font-medium text-[var(--caui-fg)]\">{label}</span>\n      {currentStep && <span className=\"text-[var(--caui-fg-subtle)]\">· {currentStep}</span>}\n      {showElapsed && (\n        <span className=\"font-[var(--caui-font-mono)] text-[11px] tabular-nums text-[var(--caui-fg-subtle)]\">\n          {formatElapsed(now - startRef.current)}\n        </span>\n      )}\n    </div>\n  );\n}\n\nThinkingIndicator.displayName = 'ThinkingIndicator';\nexport default ThinkingIndicator;\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "--caui-radius-sm": "6px",
+      "--caui-radius-md": "10px",
+      "--caui-radius-lg": "14px",
+      "--caui-radius-xl": "18px",
+      "--caui-font-sans": "\"Inter\", \"Plus Jakarta Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "--caui-font-mono": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    },
+    "light": {
+      "--caui-bg": "#f5f6f8",
+      "--caui-surface": "#ffffff",
+      "--caui-surface-2": "#f1f3f6",
+      "--caui-surface-3": "#e7eaf0",
+      "--caui-fg": "#14171c",
+      "--caui-fg-muted": "#515866",
+      "--caui-fg-subtle": "#7a8291",
+      "--caui-border": "rgba(16, 20, 28, 0.1)",
+      "--caui-border-strong": "rgba(16, 20, 28, 0.22)",
+      "--caui-accent": "#1b1f27",
+      "--caui-accent-fg": "#f7f8fa",
+      "--caui-accent-soft": "rgba(20, 23, 28, 0.07)",
+      "--caui-success": "#1f8a55",
+      "--caui-success-soft": "rgba(31, 138, 85, 0.12)",
+      "--caui-warning": "#9a6412",
+      "--caui-warning-soft": "rgba(154, 100, 18, 0.12)",
+      "--caui-danger": "#c0392f",
+      "--caui-danger-soft": "rgba(192, 57, 47, 0.1)",
+      "--caui-info": "#2b62b8",
+      "--caui-info-soft": "rgba(43, 98, 184, 0.1)",
+      "--caui-code-bg": "#14171c",
+      "--caui-ring": "rgba(20, 23, 28, 0.45)",
+      "--caui-overlay": "rgba(20, 23, 28, 0.42)",
+      "--caui-shadow-sm": "0 1px 2px rgba(16, 20, 28, 0.08)",
+      "--caui-shadow-md": "0 18px 48px rgba(16, 20, 28, 0.16)"
+    },
+    "dark": {
+      "--caui-bg": "#0e1014",
+      "--caui-surface": "#15181e",
+      "--caui-surface-2": "#1b1f27",
+      "--caui-surface-3": "#232833",
+      "--caui-fg": "#eef0f4",
+      "--caui-fg-muted": "#a3a9b8",
+      "--caui-fg-subtle": "#6d7484",
+      "--caui-border": "rgba(255, 255, 255, 0.09)",
+      "--caui-border-strong": "rgba(255, 255, 255, 0.18)",
+      "--caui-accent": "#d7dbe2",
+      "--caui-accent-fg": "#111318",
+      "--caui-accent-soft": "rgba(215, 219, 226, 0.12)",
+      "--caui-success": "#6fcf97",
+      "--caui-success-soft": "rgba(111, 207, 151, 0.14)",
+      "--caui-warning": "#e4b45e",
+      "--caui-warning-soft": "rgba(228, 180, 94, 0.14)",
+      "--caui-danger": "#e5716b",
+      "--caui-danger-soft": "rgba(229, 113, 107, 0.14)",
+      "--caui-info": "#7fa9e8",
+      "--caui-info-soft": "rgba(127, 169, 232, 0.14)",
+      "--caui-code-bg": "#101318",
+      "--caui-ring": "rgba(215, 219, 226, 0.55)",
+      "--caui-overlay": "rgba(5, 6, 8, 0.62)",
+      "--caui-shadow-sm": "0 1px 2px rgba(0, 0, 0, 0.35)",
+      "--caui-shadow-md": "0 18px 48px rgba(0, 0, 0, 0.45)"
+    }
+  },
+  "css": "/* Shared motion — every animation is disabled for users who prefer reduced motion. */\n@keyframes caui-caret {\n  0%, 45% { opacity: 1; }\n  50%, 95% { opacity: 0.15; }\n  100% { opacity: 1; }\n}\n\n@keyframes caui-shimmer {\n  0%, 100% { opacity: 0.5; }\n  50% { opacity: 1; }\n}\n\n@keyframes caui-dot {\n  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }\n  40% { opacity: 1; transform: translateY(-2px); }\n}\n\n@keyframes caui-wave {\n  0%, 100% { transform: scaleY(0.35); }\n  50% { transform: scaleY(1); }\n}\n\n@keyframes caui-sweep {\n  0% { transform: translateX(-100%); }\n  100% { transform: translateX(100%); }\n}\n\n.caui-caret {\n  animation: caui-caret 1.05s steps(1, end) infinite;\n}\n\n.caui-skeleton {\n  background-color: var(--caui-surface-3);\n  animation: caui-shimmer 1.4s ease-in-out infinite;\n}\n\n.caui-dot {\n  animation: caui-dot 1.2s ease-in-out infinite;\n}\n\n.caui-wave-bar {\n  transform-origin: center;\n  animation: caui-wave 0.9s ease-in-out infinite;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .caui-caret,\n  .caui-skeleton,\n  .caui-dot,\n  .caui-wave-bar,\n  [data-caui-anim] {\n    animation: none !important;\n    transition: none !important;\n  }\n}\n",
+  "meta": {
+    "tier": "free",
+    "category": "output-status",
+    "categoryName": "Output & Status",
+    "component": "ThinkingIndicator",
+    "exports": [
+      "ThinkingIndicator"
+    ],
+    "tags": [
+      "thinking",
+      "typing",
+      "indicator",
+      "dots",
+      "loading",
+      "elapsed",
+      "steps",
+      "status"
+    ],
+    "version": "1.0.0",
+    "docs": "Add the --caui-* tokens once (see cssVars / src/theme/caui-theme.css), then import { ThinkingIndicator } from '@/components/crisp-ai-ui/thinking-indicator'."
+  }
+}

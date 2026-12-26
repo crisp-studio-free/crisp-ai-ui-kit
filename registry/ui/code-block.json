@@ -1,0 +1,110 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "code-block",
+  "type": "registry:ui",
+  "title": "CodeBlock — Code Block",
+  "description": "Monospace code panel with a language label, optional line numbers and one-click copy.",
+  "author": "CS Crisp Studio",
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [],
+  "categories": [
+    "crisp-ai-ui-kit",
+    "output-status"
+  ],
+  "files": [
+    {
+      "path": "src/react/code-block.tsx",
+      "type": "registry:ui",
+      "target": "components/crisp-ai-ui/code-block.tsx",
+      "content": "import * as React from 'react';\n\nfunction cx(...parts: Array<string | false | null | undefined>): string {\n  return parts.filter(Boolean).join(' ');\n}\n\nexport interface CodeBlockProps {\n  code: string;\n  /** Language label shown in the header, e.g. \"tsx\", \"bash\", \"json\". */\n  language?: string;\n  filename?: string;\n  showLineNumbers?: boolean;\n  /** Max body height in px before scrolling (default 360). */\n  maxHeight?: number;\n  copyable?: boolean;\n  wrap?: boolean;\n  onCopy?: (code: string) => void;\n  className?: string;\n}\n\n/**\n * Code Block — monospace code panel with a language label, optional line numbers and one-click copy.\n */\nexport function CodeBlock({\n  code,\n  language = 'text',\n  filename,\n  showLineNumbers = false,\n  maxHeight = 360,\n  copyable = true,\n  wrap = false,\n  onCopy,\n  className,\n}: CodeBlockProps) {\n  const [copied, setCopied] = React.useState(false);\n  const timer = React.useRef<number | undefined>(undefined);\n  const trimmed = code.replace(/\\n$/, '');\n  const lines = trimmed.split('\\n');\n\n  React.useEffect(() => () => window.clearTimeout(timer.current), []);\n\n  const copy = async () => {\n    try {\n      await navigator.clipboard?.writeText(code);\n    } catch {\n      const area = document.createElement('textarea');\n      area.value = code;\n      area.style.position = 'fixed';\n      area.style.opacity = '0';\n      document.body.appendChild(area);\n      area.select();\n      try {\n        document.execCommand('copy');\n      } catch {\n        /* ignore */\n      }\n      area.remove();\n    }\n    onCopy?.(code);\n    setCopied(true);\n    window.clearTimeout(timer.current);\n    timer.current = window.setTimeout(() => setCopied(false), 1600);\n  };\n\n  return (\n    <figure\n      className={cx(\n        'overflow-hidden rounded-[var(--caui-radius-lg)] border border-[var(--caui-border)] bg-[var(--caui-code-bg)] text-[#e6e9ef] shadow-[var(--caui-shadow-sm)]',\n        className,\n      )}\n    >\n      <figcaption className=\"flex items-center justify-between gap-2 border-b border-white/10 px-3.5 py-2\">\n        <span className=\"flex min-w-0 items-center gap-2 font-[var(--caui-font-mono)] text-[11px] text-[#9aa1b0]\">\n          <span className=\"rounded-[var(--caui-radius-sm)] border border-white/10 bg-white/5 px-1.5 py-0.5 uppercase tracking-[0.08em] text-[#c9ced8]\">\n            {language}\n          </span>\n          {filename && <span className=\"truncate text-[#9aa1b0]\">{filename}</span>}\n        </span>\n        {copyable && (\n          <button\n            type=\"button\"\n            onClick={copy}\n            className=\"inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[var(--caui-radius-sm)] border border-white/10 bg-white/5 px-2 text-[11px] text-[#c9ced8] transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--caui-ring)] motion-reduce:transition-none\"\n            aria-label={copied ? 'Code copied' : 'Copy code'}\n          >\n            {copied ? (\n              <svg viewBox=\"0 0 12 12\" className=\"h-3 w-3\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.6\" strokeLinecap=\"round\" strokeLinejoin=\"round\">\n                <path d=\"M2.5 6.2 5 8.6l4.5-5\" />\n              </svg>\n            ) : (\n              <svg viewBox=\"0 0 12 12\" className=\"h-3 w-3\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.3\" strokeLinecap=\"round\" strokeLinejoin=\"round\">\n                <rect x=\"4\" y=\"4\" width=\"6\" height=\"6\" rx=\"1.2\" />\n                <path d=\"M8 4V3.2A1.2 1.2 0 0 0 6.8 2H3.2A1.2 1.2 0 0 0 2 3.2v3.6A1.2 1.2 0 0 0 3.2 8H4\" />\n              </svg>\n            )}\n            {copied ? 'Copied' : 'Copy'}\n          </button>\n        )}\n      </figcaption>\n\n      <div className=\"overflow-auto\" style={{ maxHeight }}>\n        <pre className={cx('m-0 px-3.5 py-3 font-[var(--caui-font-mono)] text-[12.5px] leading-[1.65]', wrap && 'whitespace-pre-wrap break-words')}>\n          <code>\n            {showLineNumbers\n              ? lines.map((line, index) => (\n                  <span key={index} className=\"grid grid-cols-[2.6em_1fr]\">\n                    <span aria-hidden=\"true\" className=\"select-none pr-3 text-right text-[#5b6270]\">\n                      {index + 1}\n                    </span>\n                    <span className=\"min-w-0 whitespace-pre\">{line || ' '}</span>\n                  </span>\n                ))\n              : trimmed}\n          </code>\n        </pre>\n      </div>\n    </figure>\n  );\n}\n\nCodeBlock.displayName = 'CodeBlock';\nexport default CodeBlock;\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "--caui-radius-sm": "6px",
+      "--caui-radius-md": "10px",
+      "--caui-radius-lg": "14px",
+      "--caui-radius-xl": "18px",
+      "--caui-font-sans": "\"Inter\", \"Plus Jakarta Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "--caui-font-mono": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    },
+    "light": {
+      "--caui-bg": "#f5f6f8",
+      "--caui-surface": "#ffffff",
+      "--caui-surface-2": "#f1f3f6",
+      "--caui-surface-3": "#e7eaf0",
+      "--caui-fg": "#14171c",
+      "--caui-fg-muted": "#515866",
+      "--caui-fg-subtle": "#7a8291",
+      "--caui-border": "rgba(16, 20, 28, 0.1)",
+      "--caui-border-strong": "rgba(16, 20, 28, 0.22)",
+      "--caui-accent": "#1b1f27",
+      "--caui-accent-fg": "#f7f8fa",
+      "--caui-accent-soft": "rgba(20, 23, 28, 0.07)",
+      "--caui-success": "#1f8a55",
+      "--caui-success-soft": "rgba(31, 138, 85, 0.12)",
+      "--caui-warning": "#9a6412",
+      "--caui-warning-soft": "rgba(154, 100, 18, 0.12)",
+      "--caui-danger": "#c0392f",
+      "--caui-danger-soft": "rgba(192, 57, 47, 0.1)",
+      "--caui-info": "#2b62b8",
+      "--caui-info-soft": "rgba(43, 98, 184, 0.1)",
+      "--caui-code-bg": "#14171c",
+      "--caui-ring": "rgba(20, 23, 28, 0.45)",
+      "--caui-overlay": "rgba(20, 23, 28, 0.42)",
+      "--caui-shadow-sm": "0 1px 2px rgba(16, 20, 28, 0.08)",
+      "--caui-shadow-md": "0 18px 48px rgba(16, 20, 28, 0.16)"
+    },
+    "dark": {
+      "--caui-bg": "#0e1014",
+      "--caui-surface": "#15181e",
+      "--caui-surface-2": "#1b1f27",
+      "--caui-surface-3": "#232833",
+      "--caui-fg": "#eef0f4",
+      "--caui-fg-muted": "#a3a9b8",
+      "--caui-fg-subtle": "#6d7484",
+      "--caui-border": "rgba(255, 255, 255, 0.09)",
+      "--caui-border-strong": "rgba(255, 255, 255, 0.18)",
+      "--caui-accent": "#d7dbe2",
+      "--caui-accent-fg": "#111318",
+      "--caui-accent-soft": "rgba(215, 219, 226, 0.12)",
+      "--caui-success": "#6fcf97",
+      "--caui-success-soft": "rgba(111, 207, 151, 0.14)",
+      "--caui-warning": "#e4b45e",
+      "--caui-warning-soft": "rgba(228, 180, 94, 0.14)",
+      "--caui-danger": "#e5716b",
+      "--caui-danger-soft": "rgba(229, 113, 107, 0.14)",
+      "--caui-info": "#7fa9e8",
+      "--caui-info-soft": "rgba(127, 169, 232, 0.14)",
+      "--caui-code-bg": "#101318",
+      "--caui-ring": "rgba(215, 219, 226, 0.55)",
+      "--caui-overlay": "rgba(5, 6, 8, 0.62)",
+      "--caui-shadow-sm": "0 1px 2px rgba(0, 0, 0, 0.35)",
+      "--caui-shadow-md": "0 18px 48px rgba(0, 0, 0, 0.45)"
+    }
+  },
+  "css": "/* Shared motion — every animation is disabled for users who prefer reduced motion. */\n@keyframes caui-caret {\n  0%, 45% { opacity: 1; }\n  50%, 95% { opacity: 0.15; }\n  100% { opacity: 1; }\n}\n\n@keyframes caui-shimmer {\n  0%, 100% { opacity: 0.5; }\n  50% { opacity: 1; }\n}\n\n@keyframes caui-dot {\n  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }\n  40% { opacity: 1; transform: translateY(-2px); }\n}\n\n@keyframes caui-wave {\n  0%, 100% { transform: scaleY(0.35); }\n  50% { transform: scaleY(1); }\n}\n\n@keyframes caui-sweep {\n  0% { transform: translateX(-100%); }\n  100% { transform: translateX(100%); }\n}\n\n.caui-caret {\n  animation: caui-caret 1.05s steps(1, end) infinite;\n}\n\n.caui-skeleton {\n  background-color: var(--caui-surface-3);\n  animation: caui-shimmer 1.4s ease-in-out infinite;\n}\n\n.caui-dot {\n  animation: caui-dot 1.2s ease-in-out infinite;\n}\n\n.caui-wave-bar {\n  transform-origin: center;\n  animation: caui-wave 0.9s ease-in-out infinite;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .caui-caret,\n  .caui-skeleton,\n  .caui-dot,\n  .caui-wave-bar,\n  [data-caui-anim] {\n    animation: none !important;\n    transition: none !important;\n  }\n}\n",
+  "meta": {
+    "tier": "free",
+    "category": "output-status",
+    "categoryName": "Output & Status",
+    "component": "CodeBlock",
+    "exports": [
+      "CodeBlock"
+    ],
+    "tags": [
+      "code",
+      "block",
+      "copy",
+      "syntax",
+      "language",
+      "line numbers",
+      "snippet",
+      "pre"
+    ],
+    "version": "1.0.0",
+    "docs": "Add the --caui-* tokens once (see cssVars / src/theme/caui-theme.css), then import { CodeBlock } from '@/components/crisp-ai-ui/code-block'."
+  }
+}

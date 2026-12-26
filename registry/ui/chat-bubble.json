@@ -1,0 +1,111 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chat-bubble",
+  "type": "registry:ui",
+  "title": "ChatBubble — Chat Bubble",
+  "description": "User, assistant or system message bubble with monogram avatar, timestamp, copy action and streaming caret.",
+  "author": "CS Crisp Studio",
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [],
+  "categories": [
+    "crisp-ai-ui-kit",
+    "conversation"
+  ],
+  "files": [
+    {
+      "path": "src/react/chat-bubble.tsx",
+      "type": "registry:ui",
+      "target": "components/crisp-ai-ui/chat-bubble.tsx",
+      "content": "import * as React from 'react';\n\nfunction cx(...parts: Array<string | false | null | undefined>): string {\n  return parts.filter(Boolean).join(' ');\n}\n\nexport type ChatRole = 'user' | 'assistant' | 'system';\n\nexport interface ChatBubbleProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'role' | 'onCopy'> {\n  role: ChatRole;\n  /** Name shown in the header (defaults to You / Assistant). */\n  name?: string;\n  /** Custom avatar node. Defaults to a monogram. */\n  avatar?: React.ReactNode;\n  timestamp?: string;\n  /** Shows a blinking caret after the content while text is still arriving. */\n  streaming?: boolean;\n  /** Render extra action buttons beside Copy. */\n  actions?: React.ReactNode;\n  showCopy?: boolean;\n  onCopy?: (text: string) => void;\n  children?: React.ReactNode;\n}\n\nfunction plainText(node: React.ReactNode): string {\n  if (typeof node === 'string' || typeof node === 'number') return String(node);\n  if (Array.isArray(node)) return node.map(plainText).join('');\n  return '';\n}\n\n/**\n * Chat Bubble — user / assistant / system message with monogram avatar, timestamp, copy action and streaming caret.\n */\nexport function ChatBubble({\n  role,\n  name,\n  avatar,\n  timestamp,\n  streaming = false,\n  actions,\n  showCopy = true,\n  onCopy,\n  children,\n  className,\n  ...rest\n}: ChatBubbleProps) {\n  const [copied, setCopied] = React.useState(false);\n  const timer = React.useRef<number | undefined>(undefined);\n\n  React.useEffect(() => () => window.clearTimeout(timer.current), []);\n\n  const label = name ?? (role === 'user' ? 'You' : role === 'assistant' ? 'Assistant' : 'System');\n  const isUser = role === 'user';\n  const isSystem = role === 'system';\n\n  const copy = async () => {\n    const text = plainText(children);\n    try {\n      await navigator.clipboard?.writeText(text);\n    } catch {\n      /* clipboard may be blocked — still flip the label so the button gives feedback */\n    }\n    onCopy?.(text);\n    setCopied(true);\n    window.clearTimeout(timer.current);\n    timer.current = window.setTimeout(() => setCopied(false), 1400);\n  };\n\n  return (\n    <div\n      {...rest}\n      data-role={role}\n      className={cx(\n        'group flex w-full gap-3',\n        isUser && 'flex-row-reverse',\n        isSystem && 'opacity-80',\n        className,\n      )}\n    >\n      <div\n        aria-hidden=\"true\"\n        className={cx(\n          'mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full border text-[11px] font-semibold',\n          isUser\n            ? 'border-[var(--caui-border-strong)] bg-[var(--caui-surface-2)] text-[var(--caui-fg)]'\n            : 'border-[var(--caui-border)] bg-[var(--caui-accent)] text-[var(--caui-accent-fg)]',\n        )}\n      >\n        {avatar ?? (isUser ? 'You'.slice(0, 2) : isSystem ? 'SYS' : 'AI')}\n      </div>\n\n      <div className={cx('flex min-w-0 max-w-[min(720px,88%)] flex-col gap-1', isUser && 'items-end')}>\n        <div className=\"flex items-center gap-2 px-0.5 text-[11px] text-[var(--caui-fg-subtle)]\">\n          <span className=\"font-medium text-[var(--caui-fg-muted)]\">{label}</span>\n          {timestamp && <span className=\"font-[var(--caui-font-mono)] tabular-nums\">{timestamp}</span>}\n        </div>\n\n        <div\n          className={cx(\n            'rounded-[var(--caui-radius-lg)] border px-4 py-2.5 text-[14.5px] leading-relaxed whitespace-pre-wrap break-words',\n            isUser\n              ? 'rounded-tr-[var(--caui-radius-sm)] border-[var(--caui-border-strong)] bg-[var(--caui-surface-2)] text-[var(--caui-fg)]'\n              : isSystem\n                ? 'border-dashed border-[var(--caui-border)] bg-transparent font-[var(--caui-font-mono)] text-[12.5px] text-[var(--caui-fg-muted)]'\n                : 'rounded-tl-[var(--caui-radius-sm)] border-[var(--caui-border)] bg-[var(--caui-surface)] text-[var(--caui-fg)] shadow-[var(--caui-shadow-sm)]',\n          )}\n        >\n          {children}\n          {streaming && (\n            <span\n              className=\"caui-caret ml-0.5 inline-block h-[1.05em] w-[2px] translate-y-[2px] rounded-full bg-[var(--caui-fg)] align-baseline\"\n              aria-hidden=\"true\"\n            />\n          )}\n          {streaming && <span className=\"sr-only\" role=\"status\">Assistant is typing</span>}\n        </div>\n\n        {(showCopy || actions) && (\n          <div className={cx('flex items-center gap-1 opacity-70 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none', isUser && 'flex-row-reverse')}>\n            {showCopy && (\n              <button\n                type=\"button\"\n                onClick={copy}\n                className=\"inline-flex h-6 items-center gap-1 rounded-[var(--caui-radius-sm)] px-1.5 text-[11px] text-[var(--caui-fg-subtle)] transition-colors hover:bg-[var(--caui-surface-2)] hover:text-[var(--caui-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--caui-ring)] motion-reduce:transition-none\"\n                aria-label={copied ? 'Copied message' : 'Copy message'}\n              >\n                {copied ? 'Copied' : 'Copy'}\n              </button>\n            )}\n            {actions}\n          </div>\n        )}\n      </div>\n    </div>\n  );\n}\n\nChatBubble.displayName = 'ChatBubble';\nexport default ChatBubble;\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "--caui-radius-sm": "6px",
+      "--caui-radius-md": "10px",
+      "--caui-radius-lg": "14px",
+      "--caui-radius-xl": "18px",
+      "--caui-font-sans": "\"Inter\", \"Plus Jakarta Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "--caui-font-mono": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    },
+    "light": {
+      "--caui-bg": "#f5f6f8",
+      "--caui-surface": "#ffffff",
+      "--caui-surface-2": "#f1f3f6",
+      "--caui-surface-3": "#e7eaf0",
+      "--caui-fg": "#14171c",
+      "--caui-fg-muted": "#515866",
+      "--caui-fg-subtle": "#7a8291",
+      "--caui-border": "rgba(16, 20, 28, 0.1)",
+      "--caui-border-strong": "rgba(16, 20, 28, 0.22)",
+      "--caui-accent": "#1b1f27",
+      "--caui-accent-fg": "#f7f8fa",
+      "--caui-accent-soft": "rgba(20, 23, 28, 0.07)",
+      "--caui-success": "#1f8a55",
+      "--caui-success-soft": "rgba(31, 138, 85, 0.12)",
+      "--caui-warning": "#9a6412",
+      "--caui-warning-soft": "rgba(154, 100, 18, 0.12)",
+      "--caui-danger": "#c0392f",
+      "--caui-danger-soft": "rgba(192, 57, 47, 0.1)",
+      "--caui-info": "#2b62b8",
+      "--caui-info-soft": "rgba(43, 98, 184, 0.1)",
+      "--caui-code-bg": "#14171c",
+      "--caui-ring": "rgba(20, 23, 28, 0.45)",
+      "--caui-overlay": "rgba(20, 23, 28, 0.42)",
+      "--caui-shadow-sm": "0 1px 2px rgba(16, 20, 28, 0.08)",
+      "--caui-shadow-md": "0 18px 48px rgba(16, 20, 28, 0.16)"
+    },
+    "dark": {
+      "--caui-bg": "#0e1014",
+      "--caui-surface": "#15181e",
+      "--caui-surface-2": "#1b1f27",
+      "--caui-surface-3": "#232833",
+      "--caui-fg": "#eef0f4",
+      "--caui-fg-muted": "#a3a9b8",
+      "--caui-fg-subtle": "#6d7484",
+      "--caui-border": "rgba(255, 255, 255, 0.09)",
+      "--caui-border-strong": "rgba(255, 255, 255, 0.18)",
+      "--caui-accent": "#d7dbe2",
+      "--caui-accent-fg": "#111318",
+      "--caui-accent-soft": "rgba(215, 219, 226, 0.12)",
+      "--caui-success": "#6fcf97",
+      "--caui-success-soft": "rgba(111, 207, 151, 0.14)",
+      "--caui-warning": "#e4b45e",
+      "--caui-warning-soft": "rgba(228, 180, 94, 0.14)",
+      "--caui-danger": "#e5716b",
+      "--caui-danger-soft": "rgba(229, 113, 107, 0.14)",
+      "--caui-info": "#7fa9e8",
+      "--caui-info-soft": "rgba(127, 169, 232, 0.14)",
+      "--caui-code-bg": "#101318",
+      "--caui-ring": "rgba(215, 219, 226, 0.55)",
+      "--caui-overlay": "rgba(5, 6, 8, 0.62)",
+      "--caui-shadow-sm": "0 1px 2px rgba(0, 0, 0, 0.35)",
+      "--caui-shadow-md": "0 18px 48px rgba(0, 0, 0, 0.45)"
+    }
+  },
+  "css": "/* Shared motion — every animation is disabled for users who prefer reduced motion. */\n@keyframes caui-caret {\n  0%, 45% { opacity: 1; }\n  50%, 95% { opacity: 0.15; }\n  100% { opacity: 1; }\n}\n\n@keyframes caui-shimmer {\n  0%, 100% { opacity: 0.5; }\n  50% { opacity: 1; }\n}\n\n@keyframes caui-dot {\n  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }\n  40% { opacity: 1; transform: translateY(-2px); }\n}\n\n@keyframes caui-wave {\n  0%, 100% { transform: scaleY(0.35); }\n  50% { transform: scaleY(1); }\n}\n\n@keyframes caui-sweep {\n  0% { transform: translateX(-100%); }\n  100% { transform: translateX(100%); }\n}\n\n.caui-caret {\n  animation: caui-caret 1.05s steps(1, end) infinite;\n}\n\n.caui-skeleton {\n  background-color: var(--caui-surface-3);\n  animation: caui-shimmer 1.4s ease-in-out infinite;\n}\n\n.caui-dot {\n  animation: caui-dot 1.2s ease-in-out infinite;\n}\n\n.caui-wave-bar {\n  transform-origin: center;\n  animation: caui-wave 0.9s ease-in-out infinite;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .caui-caret,\n  .caui-skeleton,\n  .caui-dot,\n  .caui-wave-bar,\n  [data-caui-anim] {\n    animation: none !important;\n    transition: none !important;\n  }\n}\n",
+  "meta": {
+    "tier": "free",
+    "category": "conversation",
+    "categoryName": "Conversation",
+    "component": "ChatBubble",
+    "exports": [
+      "ChatBubble"
+    ],
+    "tags": [
+      "chat",
+      "bubble",
+      "message",
+      "user",
+      "assistant",
+      "avatar",
+      "timestamp",
+      "copy",
+      "streaming"
+    ],
+    "version": "1.0.0",
+    "docs": "Add the --caui-* tokens once (see cssVars / src/theme/caui-theme.css), then import { ChatBubble } from '@/components/crisp-ai-ui/chat-bubble'."
+  }
+}

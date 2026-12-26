@@ -1,0 +1,111 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "streaming-cursor",
+  "type": "registry:ui",
+  "title": "StreamingCursor — Streaming Cursor & Skeleton",
+  "description": "Blinking token-stream caret plus shimmering skeleton lines shown while a reply is loading.",
+  "author": "CS Crisp Studio",
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [],
+  "categories": [
+    "crisp-ai-ui-kit",
+    "conversation"
+  ],
+  "files": [
+    {
+      "path": "src/react/streaming-cursor.tsx",
+      "type": "registry:ui",
+      "target": "components/crisp-ai-ui/streaming-cursor.tsx",
+      "content": "function cx(...parts: Array<string | false | null | undefined>): string {\n  return parts.filter(Boolean).join(' ');\n}\n\nexport interface StreamingCursorProps {\n  /** When false the caret renders solid (paused); when true it blinks. */\n  active?: boolean;\n  /** Screen-reader status text while streaming. */\n  label?: string;\n  className?: string;\n}\n\n/**\n * Streaming Cursor — the blinking caret that sits at the end of a token stream.\n * Respects prefers-reduced-motion (the .caui-caret keyframe is disabled in the theme CSS).\n */\nexport function StreamingCursor({ active = true, label = 'Streaming response', className }: StreamingCursorProps) {\n  return (\n    <span className={cx('inline-flex items-center', className)}>\n      <span\n        aria-hidden=\"true\"\n        className={cx(\n          'inline-block h-[1.05em] w-[2px] translate-y-[0.16em] rounded-full bg-[var(--caui-accent)] motion-reduce:animate-none',\n          active ? 'caui-caret' : 'opacity-100',\n        )}\n      />\n      {active && (\n        <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n          {label}\n        </span>\n      )}\n    </span>\n  );\n}\n\nexport interface StreamingSkeletonProps {\n  /** Number of placeholder lines (default 3). */\n  lines?: number;\n  /** Show a small avatar dot on the left. */\n  withAvatar?: boolean;\n  className?: string;\n  'aria-label'?: string;\n}\n\n/**\n * Streaming Skeleton — shimmering placeholder lines shown while the first tokens are still in flight.\n */\nexport function StreamingSkeleton({ lines = 3, withAvatar = false, className, ...rest }: StreamingSkeletonProps) {\n  const widths = ['92%', '78%', '64%', '85%', '58%', '72%'];\n  return (\n    <div\n      role=\"status\"\n      aria-busy=\"true\"\n      aria-label={rest['aria-label'] ?? 'Generating response'}\n      className={cx('flex w-full max-w-[560px] gap-3', className)}\n    >\n      {withAvatar && <span aria-hidden=\"true\" className=\"caui-skeleton mt-1 h-8 w-8 shrink-0 rounded-full\" />}\n      <div className=\"flex min-w-0 flex-1 flex-col gap-2\">\n        {Array.from({ length: Math.max(1, lines) }).map((_, index) => (\n          <span\n            key={index}\n            aria-hidden=\"true\"\n            className=\"caui-skeleton block h-3 rounded-full\"\n            style={{ width: widths[index % widths.length] }}\n          />\n        ))}\n      </div>\n    </div>\n  );\n}\n\nStreamingCursor.displayName = 'StreamingCursor';\nStreamingSkeleton.displayName = 'StreamingSkeleton';\nexport default StreamingCursor;\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "--caui-radius-sm": "6px",
+      "--caui-radius-md": "10px",
+      "--caui-radius-lg": "14px",
+      "--caui-radius-xl": "18px",
+      "--caui-font-sans": "\"Inter\", \"Plus Jakarta Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "--caui-font-mono": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    },
+    "light": {
+      "--caui-bg": "#f5f6f8",
+      "--caui-surface": "#ffffff",
+      "--caui-surface-2": "#f1f3f6",
+      "--caui-surface-3": "#e7eaf0",
+      "--caui-fg": "#14171c",
+      "--caui-fg-muted": "#515866",
+      "--caui-fg-subtle": "#7a8291",
+      "--caui-border": "rgba(16, 20, 28, 0.1)",
+      "--caui-border-strong": "rgba(16, 20, 28, 0.22)",
+      "--caui-accent": "#1b1f27",
+      "--caui-accent-fg": "#f7f8fa",
+      "--caui-accent-soft": "rgba(20, 23, 28, 0.07)",
+      "--caui-success": "#1f8a55",
+      "--caui-success-soft": "rgba(31, 138, 85, 0.12)",
+      "--caui-warning": "#9a6412",
+      "--caui-warning-soft": "rgba(154, 100, 18, 0.12)",
+      "--caui-danger": "#c0392f",
+      "--caui-danger-soft": "rgba(192, 57, 47, 0.1)",
+      "--caui-info": "#2b62b8",
+      "--caui-info-soft": "rgba(43, 98, 184, 0.1)",
+      "--caui-code-bg": "#14171c",
+      "--caui-ring": "rgba(20, 23, 28, 0.45)",
+      "--caui-overlay": "rgba(20, 23, 28, 0.42)",
+      "--caui-shadow-sm": "0 1px 2px rgba(16, 20, 28, 0.08)",
+      "--caui-shadow-md": "0 18px 48px rgba(16, 20, 28, 0.16)"
+    },
+    "dark": {
+      "--caui-bg": "#0e1014",
+      "--caui-surface": "#15181e",
+      "--caui-surface-2": "#1b1f27",
+      "--caui-surface-3": "#232833",
+      "--caui-fg": "#eef0f4",
+      "--caui-fg-muted": "#a3a9b8",
+      "--caui-fg-subtle": "#6d7484",
+      "--caui-border": "rgba(255, 255, 255, 0.09)",
+      "--caui-border-strong": "rgba(255, 255, 255, 0.18)",
+      "--caui-accent": "#d7dbe2",
+      "--caui-accent-fg": "#111318",
+      "--caui-accent-soft": "rgba(215, 219, 226, 0.12)",
+      "--caui-success": "#6fcf97",
+      "--caui-success-soft": "rgba(111, 207, 151, 0.14)",
+      "--caui-warning": "#e4b45e",
+      "--caui-warning-soft": "rgba(228, 180, 94, 0.14)",
+      "--caui-danger": "#e5716b",
+      "--caui-danger-soft": "rgba(229, 113, 107, 0.14)",
+      "--caui-info": "#7fa9e8",
+      "--caui-info-soft": "rgba(127, 169, 232, 0.14)",
+      "--caui-code-bg": "#101318",
+      "--caui-ring": "rgba(215, 219, 226, 0.55)",
+      "--caui-overlay": "rgba(5, 6, 8, 0.62)",
+      "--caui-shadow-sm": "0 1px 2px rgba(0, 0, 0, 0.35)",
+      "--caui-shadow-md": "0 18px 48px rgba(0, 0, 0, 0.45)"
+    }
+  },
+  "css": "/* Shared motion — every animation is disabled for users who prefer reduced motion. */\n@keyframes caui-caret {\n  0%, 45% { opacity: 1; }\n  50%, 95% { opacity: 0.15; }\n  100% { opacity: 1; }\n}\n\n@keyframes caui-shimmer {\n  0%, 100% { opacity: 0.5; }\n  50% { opacity: 1; }\n}\n\n@keyframes caui-dot {\n  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }\n  40% { opacity: 1; transform: translateY(-2px); }\n}\n\n@keyframes caui-wave {\n  0%, 100% { transform: scaleY(0.35); }\n  50% { transform: scaleY(1); }\n}\n\n@keyframes caui-sweep {\n  0% { transform: translateX(-100%); }\n  100% { transform: translateX(100%); }\n}\n\n.caui-caret {\n  animation: caui-caret 1.05s steps(1, end) infinite;\n}\n\n.caui-skeleton {\n  background-color: var(--caui-surface-3);\n  animation: caui-shimmer 1.4s ease-in-out infinite;\n}\n\n.caui-dot {\n  animation: caui-dot 1.2s ease-in-out infinite;\n}\n\n.caui-wave-bar {\n  transform-origin: center;\n  animation: caui-wave 0.9s ease-in-out infinite;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .caui-caret,\n  .caui-skeleton,\n  .caui-dot,\n  .caui-wave-bar,\n  [data-caui-anim] {\n    animation: none !important;\n    transition: none !important;\n  }\n}\n",
+  "meta": {
+    "tier": "free",
+    "category": "conversation",
+    "categoryName": "Conversation",
+    "component": "StreamingCursor",
+    "exports": [
+      "StreamingCursor",
+      "StreamingSkeleton"
+    ],
+    "tags": [
+      "streaming",
+      "cursor",
+      "caret",
+      "skeleton",
+      "loading",
+      "shimmer",
+      "typing",
+      "placeholder"
+    ],
+    "version": "1.0.0",
+    "docs": "Add the --caui-* tokens once (see cssVars / src/theme/caui-theme.css), then import { StreamingCursor, StreamingSkeleton } from '@/components/crisp-ai-ui/streaming-cursor'."
+  }
+}

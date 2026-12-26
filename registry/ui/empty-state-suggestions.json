@@ -1,0 +1,109 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "empty-state-suggestions",
+  "type": "registry:ui",
+  "title": "EmptyStateSuggestions — Empty State Suggestions",
+  "description": "First-screen starter prompt cards for a new conversation.",
+  "author": "CS Crisp Studio",
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [],
+  "categories": [
+    "crisp-ai-ui-kit",
+    "conversation"
+  ],
+  "files": [
+    {
+      "path": "src/react/empty-state-suggestions.tsx",
+      "type": "registry:ui",
+      "target": "components/crisp-ai-ui/empty-state-suggestions.tsx",
+      "content": "import * as React from 'react';\n\nfunction cx(...parts: Array<string | false | null | undefined>): string {\n  return parts.filter(Boolean).join(' ');\n}\n\nexport interface PromptSuggestion {\n  id?: string;\n  /** Card title, e.g. \"Summarize a document\". */\n  label: string;\n  /** The prompt text sent when the card is clicked. Defaults to label. */\n  prompt?: string;\n}\n\nexport interface EmptyStateSuggestionsProps {\n  title?: string;\n  description?: string;\n  icon?: React.ReactNode;\n  suggestions: Array<PromptSuggestion | string>;\n  /** Columns on wide screens (default 2). */\n  columns?: 1 | 2 | 3;\n  onSelect?: (prompt: string, suggestion: PromptSuggestion) => void;\n  className?: string;\n}\n\n/**\n * Empty State Suggestions — the first-screen starter prompts for a new conversation.\n */\nexport function EmptyStateSuggestions({\n  title = 'What should we work on?',\n  description = 'Start with a suggestion or type your own prompt below.',\n  icon,\n  suggestions,\n  columns = 2,\n  onSelect,\n  className,\n}: EmptyStateSuggestionsProps) {\n  const items = suggestions.map<PromptSuggestion>((item) =>\n    typeof item === 'string' ? { label: item, prompt: item } : item,\n  );\n\n  return (\n    <section\n      aria-label={title}\n      className={cx(\n        'mx-auto flex w-full max-w-[720px] flex-col items-center rounded-[var(--caui-radius-xl)] border border-[var(--caui-border)] bg-[var(--caui-surface)] px-6 py-8 text-center text-[var(--caui-fg)]',\n        className,\n      )}\n    >\n      <div\n        aria-hidden=\"true\"\n        className=\"mb-4 grid h-11 w-11 place-items-center rounded-[var(--caui-radius-md)] border border-[var(--caui-border)] bg-[var(--caui-surface-2)] text-[var(--caui-fg-muted)]\"\n      >\n        {icon ?? (\n          <svg viewBox=\"0 0 20 20\" className=\"h-5 w-5\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.4\" strokeLinecap=\"round\" strokeLinejoin=\"round\">\n            <path d=\"M4 6.5A2.5 2.5 0 0 1 6.5 4h7A2.5 2.5 0 0 1 16 6.5v4A2.5 2.5 0 0 1 13.5 13H9l-3.5 3v-3A2.5 2.5 0 0 1 4 10.5z\" />\n            <path d=\"M7.5 8.5h5M7.5 10.8h3\" />\n          </svg>\n        )}\n      </div>\n      <h2 className=\"text-balance text-lg font-semibold tracking-[-0.01em]\">{title}</h2>\n      {description && <p className=\"mt-1.5 max-w-[480px] text-sm leading-relaxed text-[var(--caui-fg-muted)]\">{description}</p>}\n\n      <ul\n        className={cx(\n          'mt-6 grid w-full gap-2 text-left',\n          columns === 1 ? 'grid-cols-1' : columns === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2',\n        )}\n      >\n        {items.map((item, index) => {\n          const prompt = item.prompt ?? item.label;\n          return (\n            <li key={item.id ?? `${item.label}-${index}`}>\n              <button\n                type=\"button\"\n                onClick={() => onSelect?.(prompt, item)}\n                className=\"group flex h-full w-full items-start gap-2.5 rounded-[var(--caui-radius-md)] border border-[var(--caui-border)] bg-[var(--caui-surface-2)] px-3.5 py-3 text-left text-sm text-[var(--caui-fg-muted)] transition-colors hover:border-[var(--caui-border-strong)] hover:text-[var(--caui-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--caui-ring)] motion-reduce:transition-none\"\n              >\n                <span className=\"mt-0.5 text-[var(--caui-fg-subtle)] transition-colors group-hover:text-[var(--caui-fg)] motion-reduce:transition-none\" aria-hidden=\"true\">\n                  <svg viewBox=\"0 0 14 14\" className=\"h-3.5 w-3.5\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\">\n                    <path d=\"M3 11 11 3M5 3h6v6\" />\n                  </svg>\n                </span>\n                <span className=\"min-w-0\">\n                  <span className=\"block font-medium text-[var(--caui-fg)]\">{item.label}</span>\n                  {item.prompt && item.prompt !== item.label && (\n                    <span className=\"mt-0.5 line-clamp-2 block text-[12px] leading-snug text-[var(--caui-fg-subtle)]\">{item.prompt}</span>\n                  )}\n                </span>\n              </button>\n            </li>\n          );\n        })}\n      </ul>\n    </section>\n  );\n}\n\nEmptyStateSuggestions.displayName = 'EmptyStateSuggestions';\nexport default EmptyStateSuggestions;\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "--caui-radius-sm": "6px",
+      "--caui-radius-md": "10px",
+      "--caui-radius-lg": "14px",
+      "--caui-radius-xl": "18px",
+      "--caui-font-sans": "\"Inter\", \"Plus Jakarta Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "--caui-font-mono": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    },
+    "light": {
+      "--caui-bg": "#f5f6f8",
+      "--caui-surface": "#ffffff",
+      "--caui-surface-2": "#f1f3f6",
+      "--caui-surface-3": "#e7eaf0",
+      "--caui-fg": "#14171c",
+      "--caui-fg-muted": "#515866",
+      "--caui-fg-subtle": "#7a8291",
+      "--caui-border": "rgba(16, 20, 28, 0.1)",
+      "--caui-border-strong": "rgba(16, 20, 28, 0.22)",
+      "--caui-accent": "#1b1f27",
+      "--caui-accent-fg": "#f7f8fa",
+      "--caui-accent-soft": "rgba(20, 23, 28, 0.07)",
+      "--caui-success": "#1f8a55",
+      "--caui-success-soft": "rgba(31, 138, 85, 0.12)",
+      "--caui-warning": "#9a6412",
+      "--caui-warning-soft": "rgba(154, 100, 18, 0.12)",
+      "--caui-danger": "#c0392f",
+      "--caui-danger-soft": "rgba(192, 57, 47, 0.1)",
+      "--caui-info": "#2b62b8",
+      "--caui-info-soft": "rgba(43, 98, 184, 0.1)",
+      "--caui-code-bg": "#14171c",
+      "--caui-ring": "rgba(20, 23, 28, 0.45)",
+      "--caui-overlay": "rgba(20, 23, 28, 0.42)",
+      "--caui-shadow-sm": "0 1px 2px rgba(16, 20, 28, 0.08)",
+      "--caui-shadow-md": "0 18px 48px rgba(16, 20, 28, 0.16)"
+    },
+    "dark": {
+      "--caui-bg": "#0e1014",
+      "--caui-surface": "#15181e",
+      "--caui-surface-2": "#1b1f27",
+      "--caui-surface-3": "#232833",
+      "--caui-fg": "#eef0f4",
+      "--caui-fg-muted": "#a3a9b8",
+      "--caui-fg-subtle": "#6d7484",
+      "--caui-border": "rgba(255, 255, 255, 0.09)",
+      "--caui-border-strong": "rgba(255, 255, 255, 0.18)",
+      "--caui-accent": "#d7dbe2",
+      "--caui-accent-fg": "#111318",
+      "--caui-accent-soft": "rgba(215, 219, 226, 0.12)",
+      "--caui-success": "#6fcf97",
+      "--caui-success-soft": "rgba(111, 207, 151, 0.14)",
+      "--caui-warning": "#e4b45e",
+      "--caui-warning-soft": "rgba(228, 180, 94, 0.14)",
+      "--caui-danger": "#e5716b",
+      "--caui-danger-soft": "rgba(229, 113, 107, 0.14)",
+      "--caui-info": "#7fa9e8",
+      "--caui-info-soft": "rgba(127, 169, 232, 0.14)",
+      "--caui-code-bg": "#101318",
+      "--caui-ring": "rgba(215, 219, 226, 0.55)",
+      "--caui-overlay": "rgba(5, 6, 8, 0.62)",
+      "--caui-shadow-sm": "0 1px 2px rgba(0, 0, 0, 0.35)",
+      "--caui-shadow-md": "0 18px 48px rgba(0, 0, 0, 0.45)"
+    }
+  },
+  "css": "/* Shared motion — every animation is disabled for users who prefer reduced motion. */\n@keyframes caui-caret {\n  0%, 45% { opacity: 1; }\n  50%, 95% { opacity: 0.15; }\n  100% { opacity: 1; }\n}\n\n@keyframes caui-shimmer {\n  0%, 100% { opacity: 0.5; }\n  50% { opacity: 1; }\n}\n\n@keyframes caui-dot {\n  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }\n  40% { opacity: 1; transform: translateY(-2px); }\n}\n\n@keyframes caui-wave {\n  0%, 100% { transform: scaleY(0.35); }\n  50% { transform: scaleY(1); }\n}\n\n@keyframes caui-sweep {\n  0% { transform: translateX(-100%); }\n  100% { transform: translateX(100%); }\n}\n\n.caui-caret {\n  animation: caui-caret 1.05s steps(1, end) infinite;\n}\n\n.caui-skeleton {\n  background-color: var(--caui-surface-3);\n  animation: caui-shimmer 1.4s ease-in-out infinite;\n}\n\n.caui-dot {\n  animation: caui-dot 1.2s ease-in-out infinite;\n}\n\n.caui-wave-bar {\n  transform-origin: center;\n  animation: caui-wave 0.9s ease-in-out infinite;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .caui-caret,\n  .caui-skeleton,\n  .caui-dot,\n  .caui-wave-bar,\n  [data-caui-anim] {\n    animation: none !important;\n    transition: none !important;\n  }\n}\n",
+  "meta": {
+    "tier": "free",
+    "category": "conversation",
+    "categoryName": "Conversation",
+    "component": "EmptyStateSuggestions",
+    "exports": [
+      "EmptyStateSuggestions"
+    ],
+    "tags": [
+      "empty",
+      "state",
+      "suggestions",
+      "starter",
+      "prompts",
+      "onboarding",
+      "welcome"
+    ],
+    "version": "1.0.0",
+    "docs": "Add the --caui-* tokens once (see cssVars / src/theme/caui-theme.css), then import { EmptyStateSuggestions } from '@/components/crisp-ai-ui/empty-state-suggestions'."
+  }
+}

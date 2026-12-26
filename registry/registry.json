@@ -1,0 +1,215 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "crisp-ai-ui-kit",
+  "homepage": "https://buy.polar.sh/polar_cl_11xL1kXoXPOaPIRl9XgSWesez7ftn9UvzSMyp2EtnVJ",
+  "items": [
+    {
+      "name": "prompt-composer",
+      "type": "registry:ui",
+      "title": "PromptComposer — Prompt Composer",
+      "description": "Auto-growing prompt textarea with Cmd/Ctrl+Enter submit and removable attachment chips.",
+      "categories": [
+        "crisp-ai-ui-kit",
+        "input"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/react/prompt-composer.tsx",
+          "type": "registry:ui",
+          "target": "components/crisp-ai-ui/prompt-composer.tsx"
+        }
+      ],
+      "meta": {
+        "tier": "free",
+        "component": "PromptComposer",
+        "category": "input"
+      }
+    },
+    {
+      "name": "chat-bubble",
+      "type": "registry:ui",
+      "title": "ChatBubble — Chat Bubble",
+      "description": "User, assistant or system message bubble with monogram avatar, timestamp, copy action and streaming caret.",
+      "categories": [
+        "crisp-ai-ui-kit",
+        "conversation"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/react/chat-bubble.tsx",
+          "type": "registry:ui",
+          "target": "components/crisp-ai-ui/chat-bubble.tsx"
+        }
+      ],
+      "meta": {
+        "tier": "free",
+        "component": "ChatBubble",
+        "category": "conversation"
+      }
+    },
+    {
+      "name": "model-selector",
+      "type": "registry:ui",
+      "title": "ModelSelector — Model Selector",
+      "description": "Accessible listbox model picker that shows each model's context window and per-token cost badges.",
+      "categories": [
+        "crisp-ai-ui-kit",
+        "models-cost"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/react/model-selector.tsx",
+          "type": "registry:ui",
+          "target": "components/crisp-ai-ui/model-selector.tsx"
+        }
+      ],
+      "meta": {
+        "tier": "free",
+        "component": "ModelSelector",
+        "category": "models-cost"
+      }
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "CodeBlock — Code Block",
+      "description": "Monospace code panel with a language label, optional line numbers and one-click copy.",
+      "categories": [
+        "crisp-ai-ui-kit",
+        "output-status"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/react/code-block.tsx",
+          "type": "registry:ui",
+          "target": "components/crisp-ai-ui/code-block.tsx"
+        }
+      ],
+      "meta": {
+        "tier": "free",
+        "component": "CodeBlock",
+        "category": "output-status"
+      }
+    },
+    {
+      "name": "streaming-cursor",
+      "type": "registry:ui",
+      "title": "StreamingCursor — Streaming Cursor & Skeleton",
+      "description": "Blinking token-stream caret plus shimmering skeleton lines shown while a reply is loading.",
+      "categories": [
+        "crisp-ai-ui-kit",
+        "conversation"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/react/streaming-cursor.tsx",
+          "type": "registry:ui",
+          "target": "components/crisp-ai-ui/streaming-cursor.tsx"
+        }
+      ],
+      "meta": {
+        "tier": "free",
+        "component": "StreamingCursor",
+        "category": "conversation"
+      }
+    },
+    {
+      "name": "empty-state-suggestions",
+      "type": "registry:ui",
+      "title": "EmptyStateSuggestions — Empty State Suggestions",
+      "description": "First-screen starter prompt cards for a new conversation.",
+      "categories": [
+        "crisp-ai-ui-kit",
+        "conversation"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/react/empty-state-suggestions.tsx",
+          "type": "registry:ui",
+          "target": "components/crisp-ai-ui/empty-state-suggestions.tsx"
+        }
+      ],
+      "meta": {
+        "tier": "free",
+        "component": "EmptyStateSuggestions",
+        "category": "conversation"
+      }
+    },
+    {
+      "name": "thinking-indicator",
+      "type": "registry:ui",
+      "title": "ThinkingIndicator — Thinking Indicator",
+      "description": "Three-dot typing pulse with an optional step label and a live elapsed timer.",
+      "categories": [
+        "crisp-ai-ui-kit",
+        "output-status"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/react/thinking-indicator.tsx",
+          "type": "registry:ui",
+          "target": "components/crisp-ai-ui/thinking-indicator.tsx"
+        }
+      ],
+      "meta": {
+        "tier": "free",
+        "component": "ThinkingIndicator",
+        "category": "output-status"
+      }
+    },
+    {
+      "name": "token-counter-badge",
+      "type": "registry:ui",
+      "title": "TokenCounterBadge — Token Counter Badge",
+      "description": "Compact tokens-used / limit badge with estimated cost and warn / over-limit states.",
+      "categories": [
+        "crisp-ai-ui-kit",
+        "models-cost"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/react/token-counter-badge.tsx",
+          "type": "registry:ui",
+          "target": "components/crisp-ai-ui/token-counter-badge.tsx"
+        }
+      ],
+      "meta": {
+        "tier": "free",
+        "component": "TokenCounterBadge",
+        "category": "models-cost"
+      }
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "token-counter-badge",
+  "type": "registry:ui",
+  "title": "TokenCounterBadge — Token Counter Badge",
+  "description": "Compact tokens-used / limit badge with estimated cost and warn / over-limit states.",
+  "author": "CS Crisp Studio",
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [],
+  "categories": [
+    "crisp-ai-ui-kit",
+    "models-cost"
+  ],
+  "files": [
+    {
+      "path": "src/react/token-counter-badge.tsx",
+      "type": "registry:ui",
+      "target": "components/crisp-ai-ui/token-counter-badge.tsx",
+      "content": "function cx(...parts: Array<string | false | null | undefined>): string {\n  return parts.filter(Boolean).join(' ');\n}\n\nexport interface TokenCounterBadgeProps {\n  /** Tokens used so far in this conversation/request. */\n  used: number;\n  /** Context window limit; when omitted only the token count is shown. */\n  limit?: number;\n  /** Estimated cost in USD; hidden when undefined. */\n  costUsd?: number;\n  /** Model label shown on hover (title). */\n  model?: string;\n  /** Fraction of the limit at which the badge turns amber (default 0.8). */\n  warnAt?: number;\n  /** Compact mode hides the progress bar. */\n  compact?: boolean;\n  className?: string;\n}\n\nfunction formatTokens(value: number): string {\n  if (!Number.isFinite(value)) return '—';\n  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(2)}M`;\n  if (value >= 10_000) return `${(value / 1000).toFixed(1)}K`;\n  return Math.round(value).toLocaleString('en-US');\n}\n\nfunction formatCost(usd: number): string {\n  if (!Number.isFinite(usd)) return '—';\n  if (usd > 0 && usd < 0.01) return `<$0.01`;\n  return `$${usd.toFixed(2)}`;\n}\n\n/**\n * Token Counter Badge — compact used / limit readout with an estimated cost and a warn/over-limit state.\n */\nexport function TokenCounterBadge({\n  used,\n  limit,\n  costUsd,\n  model,\n  warnAt = 0.8,\n  compact = false,\n  className,\n}: TokenCounterBadgeProps) {\n  const safeUsed = Math.max(0, Number.isFinite(used) ? used : 0);\n  const ratio = limit && limit > 0 ? safeUsed / limit : 0;\n  const over = limit !== undefined && ratio >= 1;\n  const warn = limit !== undefined && ratio >= warnAt && !over;\n  const pct = limit && limit > 0 ? Math.min(100, Math.round(ratio * 100)) : 0;\n\n  const tone = over ? 'danger' : warn ? 'warning' : 'neutral';\n  const toneClasses = {\n    danger: 'border-[color-mix(in_srgb,var(--caui-danger)_45%,transparent)] bg-[var(--caui-danger-soft)] text-[var(--caui-danger)]',\n    warning: 'border-[color-mix(in_srgb,var(--caui-warning)_45%,transparent)] bg-[var(--caui-warning-soft)] text-[var(--caui-warning)]',\n    neutral: 'border-[var(--caui-border)] bg-[var(--caui-surface-2)] text-[var(--caui-fg-muted)]',\n  }[tone];\n\n  const barColor = over ? 'bg-[var(--caui-danger)]' : warn ? 'bg-[var(--caui-warning)]' : 'bg-[var(--caui-accent)]';\n\n  return (\n    <div\n      title={model ? `${model} · ${safeUsed.toLocaleString('en-US')} tokens` : `${safeUsed.toLocaleString('en-US')} tokens`}\n      className={cx(\n        'inline-flex items-center gap-2 rounded-full border px-2.5 py-1 font-[var(--caui-font-mono)] text-[11px] tabular-nums',\n        toneClasses,\n        className,\n      )}\n      aria-label={\n        limit\n          ? `${safeUsed} of ${limit} tokens used (${pct}%)${costUsd !== undefined ? `, estimated cost ${formatCost(costUsd)}` : ''}`\n          : `${safeUsed} tokens${costUsd !== undefined ? `, estimated cost ${formatCost(costUsd)}` : ''}`\n      }\n    >\n      <svg viewBox=\"0 0 14 14\" className=\"h-3 w-3 shrink-0\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.3\" strokeLinecap=\"round\" strokeLinejoin=\"round\">\n        <path d=\"M3 5.5h8M3 8.5h8M5.5 3 4.5 11M9.5 3l-1 8\" />\n      </svg>\n      <span className=\"text-[var(--caui-fg)]\">\n        {formatTokens(safeUsed)}\n        {limit !== undefined && <span className=\"text-[var(--caui-fg-subtle)]\"> / {formatTokens(limit)}</span>}\n      </span>\n\n      {!compact && limit !== undefined && (\n        <span className=\"h-1 w-12 overflow-hidden rounded-full bg-[color-mix(in_srgb,currentColor_22%,transparent)]\" aria-hidden=\"true\">\n          <span className={cx('block h-full rounded-full transition-[width] motion-reduce:transition-none', barColor)} style={{ width: `${pct}%` }} />\n        </span>\n      )}\n\n      {limit !== undefined && (\n        <span className=\"text-[10px] opacity-80\">{over ? 'over limit' : `${pct}%`}</span>\n      )}\n      {costUsd !== undefined && (\n        <span className=\"border-l border-current/20 pl-2 text-[var(--caui-fg-muted)]\">{formatCost(costUsd)}</span>\n      )}\n    </div>\n  );\n}\n\nTokenCounterBadge.displayName = 'TokenCounterBadge';\nexport default TokenCounterBadge;\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "--caui-radius-sm": "6px",
+      "--caui-radius-md": "10px",
+      "--caui-radius-lg": "14px",
+      "--caui-radius-xl": "18px",
+      "--caui-font-sans": "\"Inter\", \"Plus Jakarta Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "--caui-font-mono": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    },
+    "light": {
+      "--caui-bg": "#f5f6f8",
+      "--caui-surface": "#ffffff",
+      "--caui-surface-2": "#f1f3f6",
+      "--caui-surface-3": "#e7eaf0",
+      "--caui-fg": "#14171c",
+      "--caui-fg-muted": "#515866",
+      "--caui-fg-subtle": "#7a8291",
+      "--caui-border": "rgba(16, 20, 28, 0.1)",
+      "--caui-border-strong": "rgba(16, 20, 28, 0.22)",
+      "--caui-accent": "#1b1f27",
+      "--caui-accent-fg": "#f7f8fa",
+      "--caui-accent-soft": "rgba(20, 23, 28, 0.07)",
+      "--caui-success": "#1f8a55",
+      "--caui-success-soft": "rgba(31, 138, 85, 0.12)",
+      "--caui-warning": "#9a6412",
+      "--caui-warning-soft": "rgba(154, 100, 18, 0.12)",
+      "--caui-danger": "#c0392f",
+      "--caui-danger-soft": "rgba(192, 57, 47, 0.1)",
+      "--caui-info": "#2b62b8",
+      "--caui-info-soft": "rgba(43, 98, 184, 0.1)",
+      "--caui-code-bg": "#14171c",
+      "--caui-ring": "rgba(20, 23, 28, 0.45)",
+      "--caui-overlay": "rgba(20, 23, 28, 0.42)",
+      "--caui-shadow-sm": "0 1px 2px rgba(16, 20, 28, 0.08)",
+      "--caui-shadow-md": "0 18px 48px rgba(16, 20, 28, 0.16)"
+    },
+    "dark": {
+      "--caui-bg": "#0e1014",
+      "--caui-surface": "#15181e",
+      "--caui-surface-2": "#1b1f27",
+      "--caui-surface-3": "#232833",
+      "--caui-fg": "#eef0f4",
+      "--caui-fg-muted": "#a3a9b8",
+      "--caui-fg-subtle": "#6d7484",
+      "--caui-border": "rgba(255, 255, 255, 0.09)",
+      "--caui-border-strong": "rgba(255, 255, 255, 0.18)",
+      "--caui-accent": "#d7dbe2",
+      "--caui-accent-fg": "#111318",
+      "--caui-accent-soft": "rgba(215, 219, 226, 0.12)",
+      "--caui-success": "#6fcf97",
+      "--caui-success-soft": "rgba(111, 207, 151, 0.14)",
+      "--caui-warning": "#e4b45e",
+      "--caui-warning-soft": "rgba(228, 180, 94, 0.14)",
+      "--caui-danger": "#e5716b",
+      "--caui-danger-soft": "rgba(229, 113, 107, 0.14)",
+      "--caui-info": "#7fa9e8",
+      "--caui-info-soft": "rgba(127, 169, 232, 0.14)",
+      "--caui-code-bg": "#101318",
+      "--caui-ring": "rgba(215, 219, 226, 0.55)",
+      "--caui-overlay": "rgba(5, 6, 8, 0.62)",
+      "--caui-shadow-sm": "0 1px 2px rgba(0, 0, 0, 0.35)",
+      "--caui-shadow-md": "0 18px 48px rgba(0, 0, 0, 0.45)"
+    }
+  },
+  "css": "/* Shared motion — every animation is disabled for users who prefer reduced motion. */\n@keyframes caui-caret {\n  0%, 45% { opacity: 1; }\n  50%, 95% { opacity: 0.15; }\n  100% { opacity: 1; }\n}\n\n@keyframes caui-shimmer {\n  0%, 100% { opacity: 0.5; }\n  50% { opacity: 1; }\n}\n\n@keyframes caui-dot {\n  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }\n  40% { opacity: 1; transform: translateY(-2px); }\n}\n\n@keyframes caui-wave {\n  0%, 100% { transform: scaleY(0.35); }\n  50% { transform: scaleY(1); }\n}\n\n@keyframes caui-sweep {\n  0% { transform: translateX(-100%); }\n  100% { transform: translateX(100%); }\n}\n\n.caui-caret {\n  animation: caui-caret 1.05s steps(1, end) infinite;\n}\n\n.caui-skeleton {\n  background-color: var(--caui-surface-3);\n  animation: caui-shimmer 1.4s ease-in-out infinite;\n}\n\n.caui-dot {\n  animation: caui-dot 1.2s ease-in-out infinite;\n}\n\n.caui-wave-bar {\n  transform-origin: center;\n  animation: caui-wave 0.9s ease-in-out infinite;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .caui-caret,\n  .caui-skeleton,\n  .caui-dot,\n  .caui-wave-bar,\n  [data-caui-anim] {\n    animation: none !important;\n    transition: none !important;\n  }\n}\n",
+  "meta": {
+    "tier": "free",
+    "category": "models-cost",
+    "categoryName": "Models & Cost",
+    "component": "TokenCounterBadge",
+    "exports": [
+      "TokenCounterBadge"
+    ],
+    "tags": [
+      "token",
+      "counter",
+      "badge",
+      "budget",
+      "context",
+      "cost",
+      "meter",
+      "limit",
+      "usage"
+    ],
+    "version": "1.0.0",
+    "docs": "Add the --caui-* tokens once (see cssVars / src/theme/caui-theme.css), then import { TokenCounterBadge } from '@/components/crisp-ai-ui/token-counter-badge'."
+  }
+}
