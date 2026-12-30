@@ -19,6 +19,14 @@ This repository is the **Free tier**: the **8 free components**, the `--caui-*` 
 - **Buying on Gumroad** ($39) gives you the full edition as one unlocked ZIP: no licence key, no activation, no network call.
 - **Support:** a27685608@gmail.com · [CS Crisp Studio store](https://crisp-studio-hub.pages.dev/?utm_source=github&utm_medium=readme&utm_campaign=crisp-ai-ui-kit) · [Product card image](assets/card.png)
 
+**Quick start (free, 3 steps)**
+
+1. Copy the free components you need from `src/react/` into `components/crisp-ai-ui/` — or serve `registry/` from a static host and run `npx shadcn@latest add <registry-base-url>/prompt-composer.json`.
+2. Import the tokens once: `@import "./caui-theme.css";` (from `src/theme/caui-theme.css`).
+3. `import { PromptComposer, ChatBubble } from '@/components/crisp-ai-ui';`
+
+Full examples and the component list are under [Quick start](#quick-start) below.
+
 ---
 
 ## What is in this repository
