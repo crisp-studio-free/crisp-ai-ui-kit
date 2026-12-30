@@ -2,11 +2,22 @@
 
 **24 React + TypeScript + Tailwind/shadcn components for AI chat and agent apps.** Prompt composer, chat bubbles, model selector, tool call trace, agent approval cards, context meter, cost bars, RAG cards, evals and more — with typed props, ARIA, keyboard support, dark + light tokens and `prefers-reduced-motion` handled.
 
+![Crisp AI UI Kit live demo — all 24 components, interactive](assets/demo-desktop.png)
+
 This repository is the **Free tier**: the **8 free components**, the `--caui-*` theme tokens and the 8 free shadcn registry items. The other 16 components, the CLI and the local MCP server ship in the **Pro** package — a one-time **US$39** lifetime license that unlocks all 24.
 
-- **Buy Pro:** https://buy.polar.sh/polar_cl_11xL1kXoXPOaPIRl9XgSWesez7ftn9UvzSMyp2EtnVJ (5 devices per license key, self-serve deactivation in the Polar customer portal)
-- **Preview:** [`assets/demo-desktop.png`](assets/demo-desktop.png) · [`assets/card.png`](assets/card.png)
-- **Support:** a27685608@gmail.com · [CS Crisp Studio](https://crisp-studio-hub.pages.dev/)
+## Try it → Live demo → Pro ($39)
+
+| Step | Where | What you get |
+| --- | --- | --- |
+| 1. Free — this repository | [`src/react/`](src/react) · [`registry/`](registry) · [Quick start](#quick-start) | 8 components, `--caui-*` theme tokens, 8 shadcn registry items. No sign-up, no key. |
+| 2. Live demo | [Open the interactive demo](https://crisp-studio-hub.pages.dev/crisp-ai-ui-kit/demo/?utm_source=github&utm_medium=readme&utm_campaign=crisp-ai-ui-kit) | All 24 components, every one interactive, in the browser |
+| 3. Product page | [crisp-studio-hub.pages.dev/p/crisp-ai-ui-kit/](https://crisp-studio-hub.pages.dev/p/crisp-ai-ui-kit/?utm_source=github&utm_medium=readme&utm_campaign=crisp-ai-ui-kit) | Full contents, requirements, licence and refund terms |
+| 4. Pro — US$39 one-time | [Buy on Polar](https://buy.polar.sh/polar_cl_11xL1kXoXPOaPIRl9XgSWesez7ftn9UvzSMyp2EtnVJ?utm_source=github&utm_medium=readme&utm_campaign=crisp-ai-ui-kit) · [Buy on Gumroad](https://8563461999652.gumroad.com/l/crisp-ai-ui-kit?utm_source=github&utm_medium=readme&utm_campaign=crisp-ai-ui-kit) | All 24 components, 24-item registry, CLI and local MCP server (ZIP) |
+
+- **Buying on Polar** ($39) gives you a `CAUI-` licence key — activate on up to 5 devices, self-serve deactivation in the Polar customer portal — and the ZIP is in your Polar receipt and customer portal.
+- **Buying on Gumroad** ($39) gives you the full edition as one unlocked ZIP: no licence key, no activation, no network call.
+- **Support:** a27685608@gmail.com · [CS Crisp Studio store](https://crisp-studio-hub.pages.dev/?utm_source=github&utm_medium=readme&utm_campaign=crisp-ai-ui-kit) · [Product card image](assets/card.png)
 
 ---
 
@@ -49,7 +60,7 @@ import { PromptComposer, ChatBubble, ModelSelector, TokenCounterBadge } from '@/
 
 ## Pro — US$39 one-time
 
-Pro is delivered as a ZIP from Polar after checkout and adds:
+Pro is one ZIP, from [Polar](https://buy.polar.sh/polar_cl_11xL1kXoXPOaPIRl9XgSWesez7ftn9UvzSMyp2EtnVJ?utm_source=github&utm_medium=readme&utm_campaign=crisp-ai-ui-kit) (with a `CAUI-` licence key) or [Gumroad](https://8563461999652.gumroad.com/l/crisp-ai-ui-kit?utm_source=github&utm_medium=readme&utm_campaign=crisp-ai-ui-kit) (unlocked, no licence key). It adds:
 
 - all **24** components (the 8 free + 16 Pro) as TSX source with typed props
 - the full **shadcn registry** (24 items + `registry.json`)
@@ -64,7 +75,7 @@ After you get the Pro ZIP, one line registers the bundled stdio server for Claud
 claude mcp add crisp-ai-ui -- node /absolute/path/to/crisp-ai-ui-kit/mcp/server.mjs
 ```
 
-Activate the license key from your Polar receipt on this device:
+With the Polar licence key (the Gumroad ZIP is unlocked and needs none), activate it on this device:
 
 ```bash
 node mcp/server.mjs --activate CAUI-XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX
@@ -223,6 +234,12 @@ crisp-ai-ui-kit/
 
 The Pro package adds `src/react` for the other 16 components, the full 24-item registry, `bin/crisp-ai-ui.mjs`, `mcp/server.mjs`, `demo/index.html`, `data/catalog.json`, `examples/` and `verify.mjs`.
 
+## Verified and not yet verified
+
+- Tested in the full (Pro) package: `verify.mjs` **159/159** checks (24 components, 8 free / 16 Pro, 6 categories, 24 registry items, 4 MCP tools, CLI) and **46/46** unit tests (catalog, CLI, licence gating, MCP protocol, tools). The 8 free components in this repository are plain TSX and make no network calls.
+- **Not yet verified:** a real card checkout → `CAUI-` licence key → MCP `--activate` round-trip against Polar's live license-key API. Activation, caching and the offline-grace paths were exercised against local stubs only; after purchase, run `node mcp/server.mjs --status` to confirm your key activated, and email us if it does not.
+- Parts of this product were developed with AI assistance; the author reviewed, edited and tested the code and is responsible for its quality and licensing.
+
 ## Requirements
 
 - Node.js 18+ (CLI, MCP server — Pro package)
@@ -235,4 +252,6 @@ See `LICENSE`. The 8 free components and the `--caui-*` theme tokens may be used
 
 ## Privacy & support
 
-The only network request the Pro MCP server can make is the Polar license check (`activate` / `validate` / `deactivate`). Your code, prompts and conversations never leave your machine. Questions, license issues or refunds within 14 days of purchase: **a27685608@gmail.com**.
+The free components make no network calls. In the Polar build, the only network request the Pro MCP server can make is the Polar license check (`activate` / `validate` / `deactivate`); the Gumroad ZIP is unlocked and makes none. Your code, prompts and conversations never leave your machine.
+
+Support and refunds: **a27685608@gmail.com**. Digital download — final once downloaded except where a consumer-law withdrawal right applies; a broken or missing file is replaced. Full terms are on the [product page](https://crisp-studio-hub.pages.dev/p/crisp-ai-ui-kit/?utm_source=github&utm_medium=readme&utm_campaign=crisp-ai-ui-kit).
